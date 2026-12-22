@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="robots" content="noindex">
+<meta name="z-eiken" content="maintenance">
+<title>Z eiken｜メンテナンス中</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#FFF4E0,#E6F4FF,#F1E9FF);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#222}
+main{background:#fff;border-radius:22px;margin:20px;padding:36px 26px;max-width:420px;text-align:center;box-shadow:0 8px 30px rgba(40,60,120,.14)}
+.logo{font-size:26px;font-weight:800;margin:0 0 20px}.logo span{color:#185FA5}
+h1{font-size:21px;line-height:1.6;margin:0 0 18px}
+.when{background:#EAF3FC;color:#14528E;border-radius:14px;padding:14px;font-size:18px;font-weight:800;line-height:1.6;margin:0 0 18px}
+p{font-size:15px;line-height:1.8;margin:0}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">Z <span>eiken</span></div>
+<h1>ただいまメンテナンス中<br>のため使用できません</h1>
+<div class="when">12月23日 18時以降に<br>再開する予定です</div>
+<p>これまでの単語や街の記録は、<br>そのまま残っています。<br>もう少し待っていてね。</p>
+</main>
+<script>
+// 再開したら自動でアプリに切り替える（端末に保存された設定や記録には触れない）
+setInterval(function(){
+  fetch(location.pathname+'?t='+Date.now(),{cache:'reload'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+    if(t && t.indexOf('content="maintenance"')<0) fetch(location.pathname,{cache:'reload'}).then(function(){ location.reload(); });
+  }).catch(function(){});
+},60000);
+</script>
+</body>
+</html>
