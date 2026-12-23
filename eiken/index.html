@@ -332,7 +332,7 @@ body.in-page #page-bar{display:flex;align-items:center;gap:10px;position:sticky;
 #page-back{border:none;background:#F1F3F5;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:800;color:#343A40;cursor:pointer}
 #page-title{font-size:16px;font-weight:900;color:#212529;display:flex;align-items:center;gap:6px}
 #page-title img{width:26px;height:26px}
-body.in-page #user-bar,body.in-page #mission-box,body.in-page #news-box,body.in-page #bt-alert,body.in-page .grade-selector,body.in-page .mode-grid{display:none!important}
+body.in-page #user-bar,body.in-page #event-box,body.in-page #mission-box,body.in-page #news-box,body.in-page #bt-alert,body.in-page .grade-selector,body.in-page .mode-grid{display:none!important}
 body:not(.in-page) #content-area{display:none}
 body.in-page #content-area{animation:pgin .22s ease-out}
 @keyframes pgin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
@@ -353,6 +353,52 @@ body.in-page #content-area{animation:pgin .22s ease-out}
 #town-full .map-wrap{border-radius:0}
 #town-full .tf-box.decay1 .map-wrap{background:linear-gradient(180deg,#C9D6E3,#E6ECF2)}#town-full .tf-box.decay2 .map-wrap{background:linear-gradient(180deg,#A9AEB6,#CFCFD2)}#town-full .tf-box.decay3 .map-wrap{background:linear-gradient(180deg,#6E6A72,#9A949A)}
 #town-full .ts-b{cursor:pointer}
+#event-box{margin:0 0 8px}
+.ev-ban{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:16px;padding:8px 12px;margin-bottom:8px;cursor:pointer;text-align:left;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.ev-ban.xmas{background:linear-gradient(120deg,#C92A2A,#E8590C)}.ev-ban.winter{background:linear-gradient(120deg,#1864AB,#3BC9DB)}
+.ev-ic{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border-radius:12px;overflow:hidden}.ev-ic img{width:44px!important;height:auto!important}.ev-ic.big{font-size:28px}
+.ev-tx{flex:1;min-width:0;line-height:1.35}.ev-tx b{display:block;font-size:14px}.ev-tx small{font-size:11px;opacity:.95}.ev-off{opacity:.3;filter:grayscale(1)}
+.ev-left{flex:none;font-size:11px;font-weight:900;background:rgba(255,255,255,.22);border-radius:10px;padding:4px 8px}
+.santa-card{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#FFF5F5,#FFF9DB);border:2px solid #FFC9C9;border-radius:16px;padding:10px;margin:10px 0}
+.sc-pic{width:92px;flex:none}.sc-pic img{width:92px!important;height:auto!important}.sc-m{flex:1;min-width:0}.sc-t{font-weight:900;font-size:15px}
+.sc-lim{font-size:10px;background:#E03131;color:#fff;border-radius:6px;padding:1px 6px;vertical-align:2px}.sc-d{font-size:12px;color:#555;margin:4px 0 6px}
+.sc-btn{border:none;background:#E03131;color:#fff;font-weight:900;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer}.sc-btn:disabled{opacity:.45}
+.ev-b{opacity:1}
+.sp-card .sp-t{font-size:17px;font-weight:900;margin-bottom:6px}.sp-box{font-size:88px;border:none;background:none;cursor:pointer;animation:spwob 1.2s ease-in-out infinite;line-height:1.1}
+.sp-box.open{animation:sppop .6s ease-out both}.sp-hint{font-size:12px;color:#888}.sp-res{font-size:22px;font-weight:900;margin:6px 0 12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:10px}
+@keyframes spwob{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+@keyframes sppop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.irr-head{background:linear-gradient(135deg,#1864AB,#3BC9DB);color:#fff;border-radius:18px;padding:14px;text-align:center;margin-bottom:10px}
+.irr-t{font-size:18px;font-weight:900}.irr-s{font-size:11px;opacity:.9}.irr-snow{font-size:24px;letter-spacing:2px;margin:6px 0}
+.irr-rw{display:flex;flex-direction:column;gap:4px;font-size:11px}.irr-rw span{background:rgba(255,255,255,.18);border-radius:8px;padding:3px 8px}.irr-rw span.got{background:#FFD43B;color:#5C3B00;font-weight:900}
+.irr-help{font-size:12px;color:#555;background:#F1F3F5;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.irr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.irr-st{display:flex;flex-direction:column;align-items:flex-start;position:relative;border:2px solid #D0EBFF;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left}
+.irr-st b{font-size:15px}.irr-st small{font-size:11px;color:#888}.irr-st-r{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;color:#1864AB}
+.irr-st.got{background:#E7F5FF;border-color:#74C0FC}.irr-st.got .irr-st-r{font-size:26px}
+.irr-all{width:100%;margin-top:10px;border:none;background:#E9ECEF;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
+.irr-top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;margin-bottom:6px}.irr-top b{margin-left:auto}
+.irr-x{border:none;background:#E9ECEF;border-radius:50%;width:32px;height:32px;font-size:14px;cursor:pointer}
+.irr-bar{height:6px;background:#E9ECEF;border-radius:4px;overflow:hidden;margin-bottom:10px}.irr-bar i{display:block;height:100%;background:linear-gradient(90deg,#3BC9DB,#1864AB)}
+.irr-card{background:#fff;border-radius:18px;padding:14px 12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.irr-q{font-size:12px;color:#888;text-align:center}.irr-jp{font-size:28px;font-weight:900;text-align:center;margin:2px 0 12px}
+.irr-slots{display:flex;gap:6px;margin-bottom:12px}
+.irr-slot{flex:1;min-width:0;border:2px dashed #ccd;border-radius:12px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F8F9FA;padding:2px}
+.irr-slot small{font-size:10px;color:#999;font-weight:700}.irr-slot b{font-size:15px;min-height:20px;word-break:break-all;text-align:center}
+.irr-slot.cur{border-color:#F76707;background:#FFF4E6}.irr-slot.f{border-style:solid;border-color:#4C6EF5;background:#EDF2FF}
+.irr-slot.ok{border-style:solid;border-color:#2B8A3E;background:#EBFBEE}.irr-slot.ng{border-style:solid;border-color:#E03131;background:#FFF0F0}.irr-slot .fix{font-size:12px;color:#2B8A3E;font-weight:900}
+.irr-grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.irr-c{border:none;border-radius:12px;background:#F1F3F5;font-size:16px;font-weight:800;padding:14px 2px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 3px 0 #D0D4D9;color:#222;cursor:pointer;word-break:break-all}
+.irr-c:active{transform:translateY(2px);box-shadow:0 1px 0 #D0D4D9}.irr-c.used{background:#fff;color:#ccc;box-shadow:none;border:2px dashed #dee2e6}
+.irr-undo{width:100%;margin-top:10px;border:none;background:#E9ECEF;border-radius:12px;padding:12px;font-weight:900;font-size:14px;cursor:pointer;color:#333}.irr-undo:disabled{opacity:.5}
+.irr-hint{font-size:11px;color:#868E96;text-align:center;margin-top:6px}
+.irr-res{text-align:center;font-size:22px;font-weight:900;margin:6px 0}.irr-res.ok{color:#2B8A3E}.irr-res.ng{color:#E03131}
+.irr-say{display:block;margin:0 auto 10px;border:none;background:#E7F5FF;color:#1864AB;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer}
+.irr-end{text-align:center}.irr-big{font-size:56px}.irr-score{font-size:34px;font-weight:900}.irr-msg{font-size:15px;font-weight:800;color:#1864AB;margin:4px 0 8px}
+.irr-snowget{font-size:64px;animation:sppop .8s ease-out both}.irr-gain{background:#FFF9DB;color:#7A5200;border-radius:10px;padding:6px 10px;margin:4px 0;font-weight:800;font-size:13px}
+.irr-wl{text-align:left;margin:10px 0}.irr-wl-t{font-size:12px;color:#888;font-weight:800;margin-bottom:4px}.irr-w{display:flex;justify-content:space-between;gap:8px;background:#FFF0F0;border-radius:8px;padding:6px 10px;margin-bottom:4px;font-size:13px}
+.irr-btns{display:flex;flex-direction:column;gap:0;margin-top:8px}
+
 #town-full .ts-b.sel img{filter:drop-shadow(0 0 3px #FFD43B) drop-shadow(0 0 6px #FFD43B)!important}
 #tf-info{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;background:#fff;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.4);animation:lbpop .3s cubic-bezier(.2,1.4,.4,1)}
 #tf-info .ti-pic{width:56px;height:56px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -876,6 +922,7 @@ function renderContent(){
   else if(mode==='town') renderTown(el);
   else if(mode==='battle') renderBattle(el);
   else if(mode==='settings') renderSettings(el);
+  else if(mode==='irr') renderIrr(el);
   else renderStats(el);
 }
 
@@ -1153,7 +1200,7 @@ function guideGreet(){
 }
 
 // ===== ページ切り替え（ホーム ⇔ 各ページ）=====
-var PAGE_TITLES={vocab:['mode_vocab','📖','単語・熟語'],mistakes:['mode_mistakes','📕','まちがいノート'],wordlist:['mode_wordlist','📋','単語リスト'],stats:['mode_stats','📊','進捗確認'],test100:['mode_test','⏱️','100問テスト'],town:['mode_town','🏙️','マイ街'],battle:['','⚔️','街バトル'],ranking:['mode_ranking','🏆','ランキング'],settings:['','⚙️','設定']};
+var PAGE_TITLES={irr:['','❄️','不規則動詞80'],vocab:['mode_vocab','📖','単語・熟語'],mistakes:['mode_mistakes','📕','まちがいノート'],wordlist:['mode_wordlist','📋','単語リスト'],stats:['mode_stats','📊','進捗確認'],test100:['mode_test','⏱️','100問テスト'],town:['mode_town','🏙️','マイ街'],battle:['','⚔️','街バトル'],ranking:['mode_ranking','🏆','ランキング'],settings:['','⚙️','設定']};
 function inPage(){ return document.body.classList.contains('in-page'); }
 function goPage(m){
   mode=m;
@@ -2849,7 +2896,7 @@ function normTown(t){
     nisa:{bal:+n.bal||0, prin:+n.prin||0, last:n.last||'', hist:Array.isArray(n.hist)?n.hist.slice(-7):[]},
     bt:(t.bt&&typeof t.bt==='object')?t.bt:null,                                 // 街バトルの出撃チケット
     bp:Array.isArray(t.bp)?t.bp.slice(-200):[],
-    tt:Array.isArray(t.tt)?t.tt:[], tsel:typeof t.tsel==='string'?t.tsel:'', seed:+t.seed||0, hpUsed:typeof t.hpUsed==='string'?t.hpUsed:''};                 // 称号（手に入れたもの・つけているもの）                                // 差し引き済みの対戦記録
+    tt:Array.isArray(t.tt)?t.tt:[], tsel:typeof t.tsel==='string'?t.tsel:'', seed:+t.seed||0, hpUsed:typeof t.hpUsed==='string'?t.hpUsed:'', ev:(t.ev&&typeof t.ev==='object')?t.ev:{}};                 // 称号（手に入れたもの・つけているもの）                                // 差し引き済みの対戦記録
 }
 function econLoadLocal(){
   var st=store();
@@ -2916,6 +2963,7 @@ function econInit(cloud){
       }
     });
   }
+  var xi=(typeof xmasLoginItem==='function')?xmasLoginItem():null; if(xi) items.push(xi);
   var sum=items.reduce(function(s,i){return s+i.coins;},0);
   econ.coins+=sum; econ.total+=sum;
   econSave(sum>0);
@@ -3027,6 +3075,7 @@ function completeTask(what,quiet){
     showBonus(items,sum,true,what);
     if(after>before) window._pendingStageUp=after;
   }
+  if(typeof santaQueue==='function') setTimeout(santaQueue,quiet?1500:800);
   if(ng) later('🏦 つみたてNISA '+(ng.r>=0?'📈 +':'📉 ')+ng.r.toFixed(1)+'%（'+(ng.diff>=0?'+':'')+ng.diff+'プリポ）');
 }
 function reviewCount(){
@@ -3060,6 +3109,7 @@ function renderMission(){
     if(dl) h+='<div class="ms-decay">'+DECAY_INFO[dl].icon+' '+DECAY_INFO[dl].name+' → 🎯 で復活！</div>';
   }
   box.innerHTML=h+'</div>';
+  if(typeof evRenderHome==='function') evRenderHome();
 }
 
 function stageIndex(total){
@@ -3366,6 +3416,7 @@ function renderTown(el){
   h+='</div>';
   h+=townSceneHTML(dl);
   h+='</div>';
+  if(typeof santaCardHTML==='function') h+=santaCardHTML();
   h+='<button class="re-lay" onclick="townRelayout()">🔀 配置を変える <span>'+(hasBuilding('cainz')?'🔨無料':pripoIcon(12)+'1')+'</span></button>';
   if(nx){
     var pct=Math.round((econ.total-st.min)/(nx.min-st.min)*100);
@@ -3513,6 +3564,7 @@ function townSceneHTML(dl,v){
     h+='</button>';
   });
   h+=mapDecay(dl);
+  if(typeof evPlazaHTML==='function') h+=evPlazaHTML(v?v.ev:(econ&&econ.town.ev));
   (v?[]:(window._btFlags||[]).filter(function(f){return !f.at||Date.now()-f.at<BT_FLAG_MS;})).slice(0,6).forEach(function(f,k){
     var r=[[2,1],[5,4],[1,5],[6,2],[4,2],[2,6]][k], c=mapXY(r[0],r[1]), p=mapPct(c.x,c.y);
     h+='<span class="map-flag" style="left:'+p.l.toFixed(2)+'%;top:'+p.t.toFixed(2)+'%;z-index:'+(12+r[0]+r[1])+'">'+townPic(['battle_flag'],'🚩',16,'',false,40)+'<small>'+f.name+'</small></span>';
@@ -3559,6 +3611,11 @@ function townFull(v){
 }
 // 全画面の街で建物をタップ → 名前・★・効果を下に表示
 function tfInfo(box,el,v){
+  if(el.dataset.ev&&window.EV_INFO&&EV_INFO[el.dataset.ev]){ var E=EV_INFO[el.dataset.ev];
+    box.querySelectorAll('.ts-b.sel').forEach(function(x){x.classList.remove('sel');}); el.classList.add('sel');
+    var o0=document.getElementById('tf-info'); if(o0) o0.remove(); var d0=document.createElement('div'); d0.id='tf-info';
+    d0.innerHTML='<button class="ti-x">✕</button><div class="ti-pic" style="background:#E7F5FF">'+townPic([E.img],E.icon,30,'',false,52)+'</div><div class="ti-m"><div class="ti-cat">'+E.cat+'</div><div class="ti-nm">'+E.name+'</div><div class="ti-pk">✨ '+E.perk+'</div></div>';
+    box.appendChild(d0); d0.querySelector('.ti-x').onclick=function(){ d0.remove(); el.classList.remove('sel'); }; return; }
   var id=el.dataset.b||el.dataset.bi, b=bDef(id); if(!b) return;
   var lv=+el.dataset.lv||0;
   box.querySelectorAll('.ts-b.sel').forEach(function(x){x.classList.remove('sel');}); el.classList.add('sel');
@@ -5113,13 +5170,14 @@ var TITLES=[
   {id:'hunter',name:'📖 単語ハンター', how:'レベルを10個コンプリート',      ok:function(L,c){return msDone(c.ms)>=10;}},
   {id:'builder',name:'🏗️ 建設王',      how:'すべての建物を建てる',          ok:function(L){return BUILDINGS.every(function(b){return (L[b.id]||0)>=1;});}},
   {id:'legend',name:'🌟 伝説の都市',   how:'すべての建物を★5',              ok:function(L){return BUILDINGS.every(function(b){return (L[b.id]||0)>=5;});}},
-  {id:'capital',name:'🗼 英語の都の主',how:'街を「英語の都・多摩境」にする',ok:function(L,c){return c.total>=3000;}}
+  {id:'capital',name:'🗼 英語の都の主',how:'街を「英語の都・多摩境」にする',ok:function(L,c){return c.total>=3000;}},
+  {id:'irr',   name:'⛄ 不規則動詞マスター',how:'冬期講習イベントで❄️を8個集める',ok:function(L,c){return c.snow>=8;}}
 ].concat(GRADE_ORDER.map(function(g){
   return {id:'m_'+g, name:'🥇 '+GRADE_NAMES[g]+'マスター', how:GRADE_NAMES[g]+'の全レベルをコンプリート',
     ok:function(L,c){ var n=(typeof vocabProgress==='function')?vocabProgress(g).levels.length:0; return n>0&&msDone(c.ms,g)>=n; }};
 }));
 function titleDef(id){ return TITLES.filter(function(t){return t.id===id;})[0]; }
-function titleCtx(){ var t=econ.town; return {coins:econ.coins,total:econ.total,streak:econ.streak,ms:t.ms||{},nisa:(t.nisa&&t.nisa.bal)||0}; }
+function titleCtx(){ var t=econ.town; return {coins:econ.coins,total:econ.total,streak:econ.streak,ms:t.ms||{},nisa:(t.nisa&&t.nisa.bal)||0,snow:(t.ev&&t.ev.snow)?Object.keys(t.ev.snow).length:0}; }
 var _ttBusy=false;
 function titleCheck(){
   if(!window.TITLES||!econ||!currentUser||_ttBusy) return;
@@ -5191,10 +5249,308 @@ function townVisit(uid){
     if(!snap.exists){ showToast('この人の街はまだありません'); return; }
     var d=snap.data()||{}, t=normTown(d.town), dl=btDecayFrom(d.lastTaskDay||'');
     var v={seed:t.seed,uid:uid,name:(d.nick&&!nickCheck(d.nick)?d.nick:d.name)||'名無し',levels:t.levels,total:+d.coinsTotal||0,decay:dl,
-           title:d.townTitle||'',st:btStatsFrom(t.levels,dl),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
+           title:d.townTitle||'',ev:t.ev||{},st:btStatsFrom(t.levels,dl),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
     _tvDecay=dl; townFull(v); _tvDecay=null;
   }).catch(function(e){ console.warn(e); showToast('街を読み込めませんでした'); });
 }
+
+
+// ===== 🎄 季節イベント（クリスマス・冬期講習）=====
+// 期間は端末の時計で判定。テスト用に window._evNow（ミリ秒）で上書きできる
+function evNow(){ return window._evNow||Date.now(); }
+var XMAS_END=new Date(2026,11,26,23,59,59).getTime();
+var XMAS_LOGIN_FROM=new Date(2026,11,24,0,0,0).getTime(), XMAS_LOGIN_TO=new Date(2026,11,25,23,59,59).getTime();
+var WINTER_END=new Date(2027,0,8,23,59,59).getTime();
+var SANTA_COST=50;
+function xmasActive(){ return evNow()<=XMAS_END; }
+function xmasLoginActive(){ var n=evNow(); return n>=XMAS_LOGIN_FROM&&n<=XMAS_LOGIN_TO; }
+function winterActive(){ return evNow()<=WINTER_END; }
+function evState(){ if(!econ) return {}; var t=econ.town; if(!t.ev||typeof t.ev!=='object') t.ev={}; if(!t.ev.snow) t.ev.snow={}; return t.ev; }
+function evDaysLeft(end){ return Math.max(0,Math.ceil((end-evNow())/86400000)); }
+function evToday(){ return dayStr(new Date(evNow())); }
+function snowCount(ev){ ev=ev||evState(); return Object.keys(ev.snow||{}).filter(function(k){return ev.snow[k];}).length; }
+
+// ---- ホームのイベント案内 ----
+function evRenderHome(){
+  var box=document.getElementById('event-box');
+  if(!box){ var nb=document.getElementById('news-box'); if(!nb) return; box=document.createElement('div'); box.id='event-box'; nb.parentNode.insertBefore(box,nb); }
+  if(!currentUser||!econ){ box.innerHTML=''; return; }
+  var ev=evState(), h='';
+  if(xmasActive()){
+    var st=!ev.santa?'🎅 サンタの家を建てよう！':(ev.santaDay===evToday()?'🎁 今日のプレゼント 受け取り済み':'🎁 今日のミッションでプレゼントが開く');
+    h+='<button class="ev-ban xmas" onclick="evGoSanta()"><span class="ev-ic">'+townPic(['santa'],'🎅',26,'',false,52)+'</span>'
+      +'<span class="ev-tx"><b>🎄 クリスマスイベント</b><small>'+st+'</small></span><span class="ev-left">のこり'+evDaysLeft(XMAS_END)+'日 ▶</span></button>';
+  }
+  if(winterActive()){
+    var n=snowCount(ev);
+    h+='<button class="ev-ban winter" onclick="goPage(\'irr\')"><span class="ev-ic big">❄️</span>'
+      +'<span class="ev-tx"><b>冬期講習　不規則動詞80</b><small>'+'❄️'.repeat(n)+'<span class="ev-off">'+'❄️'.repeat(8-n)+'</span> '+n+'/8</small></span><span class="ev-left">のこり'+evDaysLeft(WINTER_END)+'日 ▶</span></button>';
+  }
+  box.innerHTML=h;
+}
+function evGoSanta(){ goPage('town'); setTimeout(function(){ var c=document.getElementById('santa-card'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },300); }
+
+// ---- 🎅 サンタの家 ----
+function santaCardHTML(){
+  if(!econ) return '';
+  var ev=evState(), act=xmasActive();
+  if(!act&&!ev.santa) return '';
+  var h='<div class="santa-card" id="santa-card"><div class="sc-pic">'+townPic(['santa'],'🎅',40,'',false,110)+'</div><div class="sc-m">'
+    +'<div class="sc-t">🎅 サンタの家 <span class="sc-lim">'+(act?'12/26まで':'2026')+'</span></div>';
+  if(!act){ h+='<div class="sc-d">クリスマスの思い出として、街に残っています</div></div></div>'; return h; }
+  if(!ev.santa){
+    h+='<div class="sc-d">毎日、今日のミッションを達成すると🎁プレゼントが開く！</div>'
+      +'<button class="sc-btn" onclick="santaBuild()"'+(econ.coins<SANTA_COST?' disabled':'')+'>建てる '+pripoIcon(14)+SANTA_COST+'</button>';
+  } else {
+    h+='<div class="sc-d">'+(ev.santaDay===evToday()?'🎁 今日のプレゼントは受け取りました。また明日！':'🎯 今日のミッションを達成すると🎁が開きます')+'</div>';
+  }
+  return h+'</div></div>';
+}
+function santaBuild(){
+  if(!econ||!xmasActive()) return;
+  var ev=evState(); if(ev.santa) return;
+  if(econ.coins<SANTA_COST){ showToast('プリポが足りません'); return; }
+  econ.coins-=SANTA_COST; ev.santa=evToday();
+  econSave(true); updateUserBar(true);
+  try{ playSfx('build',playCorrect); }catch(e){}
+  showToast('🎅 サンタの家が建った！',2600);
+  renderContent(); evRenderHome();
+  if(econ.lastTask===dayStr(new Date())) santaQueue();   // 今日のミッションがもう終わっていれば、すぐプレゼント
+}
+// 今日のミッション達成のあと（completeTask から呼ぶ）
+function santaQueue(){
+  if(!econ||!xmasActive()) return;
+  var ev=evState(); if(!ev.santa||ev.santaDay===evToday()) return;
+  ev.santaDay=evToday(); econSave(true);
+  var tries=0;
+  (function wait(){ // ほかのポップアップが閉じるまで待つ
+    tries++;
+    var busy=document.querySelector('.overlay:not(.ev-ov)')||document.getElementById('bt-pop')||(typeof btBusy==='function'&&btBusy());
+    if(busy&&tries<200){ setTimeout(wait,1500); return; }
+    santaPopup();
+  })();
+  setTimeout(evRenderHome,0);
+}
+function santaRoll(){
+  var r=Math.random();
+  if(r<0.05&&typeof btState==='function'&&btState().earn<BT_TICKET_MAX) return {t:'ticket'};
+  return {t:'coin',n:r<0.40?10:r<0.70?20:r<0.90?30:50};
+}
+function santaPopup(){
+  var o=document.createElement('div'); o.className='overlay ev-ov'; o.id='santa-pop';
+  o.innerHTML='<div class="lb-card sp-card"><div class="sp-t">🎅 サンタさんからのプレゼント！</div>'
+    +'<button class="sp-box" id="sp-box">🎁</button><div class="sp-hint">タップしてあけよう</div><div class="sp-res" id="sp-res"></div>'
+    +'<button class="next-btn" id="sp-ok" style="display:none">やったー！</button></div>';
+  document.body.appendChild(o);
+  var opened=false;
+  document.getElementById('sp-box').onclick=function(){
+    if(opened) return; opened=true;
+    var g=santaRoll(), res=document.getElementById('sp-res'), box=this;
+    box.classList.add('open');
+    setTimeout(function(){
+      if(g.t==='ticket'){ btEarn(1,true); res.innerHTML=btPic('battle_ticket','🎫',40)+'<b>出撃チケット +1</b>'; }
+      else { addCoins(g.n); res.innerHTML=pripoIcon(34)+'<b>+'+g.n+'プリポ</b>'; }
+      box.textContent='✨'; o.querySelector('.sp-hint').style.display='none';
+      document.getElementById('sp-ok').style.display='';
+      try{ playSfx('bonus',playCorrect); }catch(e){}
+    },650);
+  };
+  document.getElementById('sp-ok').onclick=function(){ o.remove(); if(mode==='town') renderContent(); evRenderHome(); };
+}
+// ---- 🎄 メリークリスマス ログインボーナス（econInit から呼ぶ）----
+function xmasLoginItem(){
+  if(!econ||!currentUser||currentUser.isGuest||!xmasLoginActive()) return null;
+  var ev=evState(); if(ev.xmas2026) return null;
+  ev.xmas2026=evToday();
+  return {label:'🎄 Merry Christmas! ログインプレゼント',coins:100};
+}
+// ---- 街のマスの外（イベント広場）----
+function evPlazaHTML(ev,v){
+  if(!ev) return '';
+  var h='';
+  if(ev.santa) h+='<button class="ts-b ev-b" data-ev="santa" style="left:2%;top:38%;width:19%;z-index:9">'+townPic(['santa'],'🎅',22,'',false,90)+'</button>';
+  if(ev.kama) h+='<button class="ts-b ev-b" data-ev="kama" style="left:79%;top:38%;width:19%;z-index:9">'+townPic(['kamakura'],'⛄',22,'',false,90)+'</button>';
+  return h;
+}
+var EV_INFO={santa:{name:'サンタの家',cat:'クリスマス限定',icon:'🎅',img:'santa',perk:'12/26まで、毎日ミッション達成で🎁プレゼント'},
+             kama:{name:'かまくら',cat:'冬期講習イベント限定',icon:'⛄',img:'kamakura',perk:'不規則動詞80をコンプリートした証'}};
+
+// ===== ❄️ 冬期講習イベント：不規則動詞80 =====
+var IRR=[
+["～になる","become","became","become",1],["来る","come","came","come",2],["走る","run","ran","run",2],["持ってくる","bring","brought","brought",2],
+["建てる","build","built","built",1],["買う","buy","bought","bought",2],["つかまえる","catch","caught","caught",2],["感じる","feel","felt","felt",2],
+["戦う","fight","fought","fought",0],["見つける","find","found","found",2],["忘れる","forget","forgot","forgot",1],["得る","get","got","got",2],
+["掛ける","hang","hung","hung",0],["持っている","have","had","had",2],["聞く","hear","heard","heard",2],["つかむ・抱いている","hold","held","held",0],
+["保つ","keep","kept","kept",1],["置く・横たえる","lay","laid","laid",0],["導く","lead","led","led",0],["去る","leave","left","left",1],
+["貸す","lend","lent","lent",0],["失う","lose","lost","lost",1],["作る","make","made","made",2],["意味する","mean","meant","meant",0],
+["会う","meet","met","met",2],["支払う","pay","paid","paid",0],["言う","say","said","said",2],["売る","sell","sold","sold",2],
+["送る","send","sent","sent",1],["座る","sit","sat","sat",0],["眠る","sleep","slept","slept",1],["においをかぐ","smell","smelt","smelt",0],
+["撃つ","shoot","shot","shot",0],["費やす","spend","spent","spent",1],["立つ","stand","stood","stood",1],["教える","teach","taught","taught",2],
+["話す（tから始まる）","tell","told","told",2],["思う","think","thought","thought",2],["理解する","understand","understood","understood",1],["勝つ","win","won","won",0],
+["切る","cut","cut","cut",1],["打つ","hit","hit","hit",0],["傷つける","hurt","hurt","hurt",0],["～させる","let","let","let",0],
+["置く","put","put","put",0],["読む","read","read","read",2],["閉める","shut","shut","shut",0],["～である","be","was・were","been",1],
+["始める","begin","began","begun",2],["吹く","blow","blew","blown",0],["こわす","break","broke","broken",2],["選ぶ","choose","chose","chosen",0],
+["する","do","did","done",2],["描く","draw","drew","drawn",1],["飲む","drink","drank","drunk",1],["運転する","drive","drove","driven",1],
+["食べる","eat","ate","eaten",2],["落ちる","fall","fell","fallen",0],["飛ぶ","fly","flew","flown",0],["与える","give","gave","given",2],
+["行く","go","went","gone",2],["成長する","grow","grew","grown",1],["隠す","hide","hid","hidden",0],["知っている","know","knew","known",2],
+["横たわる","lie","lay","lain",0],["乗る","ride","rode","ridden",1],["鳴る","ring","rang","rung",0],["昇る","rise","rose","risen",0],
+["見える","see","saw","seen",2],["振る","shake","shook","shaken",0],["示す・見せる","show","showed","shown",1],["歌う","sing","sang","sung",1],
+["話す（sから始まる）","speak","spoke","spoken",2],["盗む","steal","stole","stolen",0],["泳ぐ","swim","swam","swum",2],["取る・連れて行く","take","took","taken",2],
+["投げる","throw","threw","thrown",0],["目覚める","wake","woke","woken",0],["着ている","wear","wore","worn",0],["書く","write","wrote","written",2]
+];
+// まぎらわしい選択肢を作る
+function irrRegular(w){ if(/e$/.test(w)) return w+'d'; if(/[^aeiou]y$/.test(w)) return w.slice(0,-1)+'ied'; if(/^[^aeiou]*[aeiou][^aeiouwy]$/.test(w)) return w+w.slice(-1)+'ed'; return w+'ed'; }
+function irrTypos(w){
+  var out=[], V='aeiou';
+  if(w.indexOf('・')>=0) return ['was・are','is・were','were・was'];
+  // 母音を1つだけ入れかえ（began→begen / bought→baught）
+  for(var i=0;i<w.length;i++){ if(V.indexOf(w[i])>=0) ['a','e','i','o','u'].forEach(function(v){ if(v!==w[i]) out.push(w.slice(0,i)+v+w.slice(i+1)); }); }
+  // 1文字ぬく（brought→brougt / written→writen）
+  for(var j=1;j<w.length;j++) out.push(w.slice(0,j)+w.slice(j+1));
+  // 文字を重ねる（hid→hidd / lost→losst）
+  for(var k=1;k<w.length;k++) if(V.indexOf(w[k])<0) out.push(w.slice(0,k+1)+w[k]+w.slice(k+1));
+  return out;
+}
+var IRR_CONFUSE={brought:['bought','brougt','braught'],bought:['brought','baught','boughten'],thought:['taught','thougt','thinked'],taught:['thought','teached','tought'],caught:['catched','cought','caughted'],
+  fought:['fighted','faught','foughten'],lay:['laid','lain','lie'],laid:['layed','lain','lay'],lain:['laid','lay','lien'],lie:['lay','laid','lain'],began:['begun','begined','begain'],begun:['began','begunn','begone'],
+  swam:['swum','swimmed','swamm'],swum:['swam','swimed','swumm'],drank:['drunk','drinked','drunken'],drunk:['drank','drinked','drunken'],rang:['rung','ringed','ranged'],rung:['rang','ringed','runged'],
+  sang:['sung','singed','sanged'],sung:['sang','singed','sunged'],went:['gone','goed','wented'],gone:['went','goen','goned'],saw:['seen','seed','sew'],seen:['saw','seed','sawn'],
+  ate:['eaten','eated','eat'],eaten:['ate','eatten','eatn'],did:['done','doed','dide'],done:['did','doen','dun'],was:['were','been','is']};
+function irrShuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function irrCards(v){
+  var ans=[v[1],v[2],v[3]], set={}; ans.forEach(function(x){ set[x]=1; });
+  var uniq=Object.keys(set), pool=[], seen={};
+  function add(x){ if(!x||set[x]||seen[x]||/\s/.test(x)||x.length<3) return; seen[x]=1; pool.push(x); }
+  ans.forEach(function(x){ (IRR_CONFUSE[x]||[]).forEach(add); });
+  add(irrRegular(v[1])); add(irrRegular(v[1]).replace(/ed$/,'en'));
+  var typos=[]; ans.forEach(function(x){ typos=typos.concat(irrShuffle(irrTypos(x))); }); irrShuffle(typos).forEach(add);
+  // 本物の別の動詞の形に見えるものは入れない
+  var real={}; IRR.forEach(function(r){ real[r[1]]=real[r[2]]=real[r[3]]=1; });
+  var conf=pool.filter(function(x,i){ return i<6; });            // まぎらわしい定番を優先
+  var rest=pool.slice(6).filter(function(x){ return !real[x]; });
+  var picks=conf.concat(rest).slice(0,9-uniq.length);
+  return irrShuffle(uniq.concat(picks));
+}
+// 9枚のカード（同じ形は答えに出てくる回数ぶん並べる）
+// ヒントにならないように、まちがいのカードも同じ枚数ずつ重ねて混ぜる
+function irrCards2(v){
+  var ans=[v[1],v[2],v[3]], cnt={}; ans.forEach(function(x){ cnt[x]=(cnt[x]||0)+1; });
+  var maxDup=Math.max.apply(null,Object.keys(cnt).map(function(k){return cnt[k];}));
+  var base=irrCards(v).filter(function(x){ return !cnt[x]; });   // まちがいの候補
+  var cards=ans.slice(), i=0;
+  // 答えに2枚・3枚の重なりがあるときも、ないときも、まちがいのカードに重なりを1〜2組つくる
+  var dupPlan=maxDup===3?[3]:maxDup===2?[2,(Math.random()<0.5?2:1)]:[(Math.random()<0.6?2:1)];
+  dupPlan.forEach(function(n){ var w=base[i++]; for(var k=0;k<n&&cards.length<9;k++) cards.push(w); });
+  while(cards.length<9) cards.push(base[i++]);
+  return irrShuffle(cards);
+}
+
+var IRR_STAGES=8, IRR_PER=10;
+var irr=null;   // プレイ中の状態
+function irrStageItems(s){ var a=[]; for(var i=s*IRR_PER;i<(s+1)*IRR_PER;i++) a.push(i); return a; }
+function irrBest(){ try{ return JSON.parse(store().getItem('eiken_irr_best_'+(currentUser?currentUser.uid:''))||'{}'); }catch(e){ return {}; } }
+function irrSaveBest(s,n){ var b=irrBest(); if(!(b[s]>=n)) b[s]=n; try{ store().setItem('eiken_irr_best_'+(currentUser?currentUser.uid:''),JSON.stringify(b)); }catch(e){} }
+function renderIrr(el){
+  if(irr&&irr.items) { renderIrrQ(el); return; }
+  var ev=econ?evState():{snow:{}}, n=econ?snowCount(ev):0, best=irrBest();
+  var h='<div class="irr-head"><div class="irr-t">❄️ 冬期講習イベント</div><div class="irr-s">不規則動詞80　'+(winterActive()?'のこり'+evDaysLeft(WINTER_END)+'日（1/8まで）':'イベントは終了しました')+'</div>'
+    +'<div class="irr-snow">'+'❄️'.repeat(n)+'<span class="ev-off">'+'❄️'.repeat(IRR_STAGES-n)+'</span></div>'
+    +'<div class="irr-rw"><span class="'+(n>=4?'got':'')+'">❄️4 → '+pripoIcon(14)+'100</span><span class="'+(n>=8?'got':'')+'">❄️8 → '+pripoIcon(14)+'200 ＋ ⛄称号 ＋ かまくら</span></div></div>';
+  h+='<div class="irr-help">日本語に合う「現在形 → 過去形 → 過去分詞」を順番にタップ。ステージを10問全問正解で ❄️ ゲット！</div>';
+  h+='<div class="irr-grid">';
+  for(var s=0;s<IRR_STAGES;s++){
+    var got=!!ev.snow[s];
+    h+='<button class="irr-st'+(got?' got':'')+'" onclick="irrStart('+s+')"><b>ステージ'+(s+1)+'</b><small>No.'+(s*IRR_PER+1)+'〜'+((s+1)*IRR_PER)+'</small>'
+      +'<span class="irr-st-r">'+(got?'❄️':(best[s]!=null?best[s]+'/10':'—'))+'</span></button>';
+  }
+  h+='</div><button class="irr-all" onclick="irrStart(-1)">🔀 80問からランダム10問（練習）</button>';
+  el.innerHTML=h;
+}
+function irrStart(s){
+  var items=s<0?irrShuffle(IRR.map(function(_,i){return i;})).slice(0,IRR_PER):irrShuffle(irrStageItems(s));
+  irr={s:s,items:items,i:0,ok:0,wrong:[]}; irrNewQ(); renderContent(); window.scrollTo(0,0);
+}
+function irrNewQ(){ var v=IRR[irr.items[irr.i]]; irr.cards=irrCards2(v); irr.picked=[]; irr.res=null; }
+function irrQuit(){ if(irr&&irr.i>0&&!irr.done&&!confirm('ステージをやめますか？')) return; irr=null; renderContent(); }
+function renderIrrQ(el){
+  if(irr.done){ renderIrrEnd(el); return; }
+  var v=IRR[irr.items[irr.i]], ans=[v[1],v[2],v[3]], labels=['現在形','過去形','過去分詞'];
+  var h='<div class="irr-top"><button class="irr-x" onclick="irrQuit()">✕</button><span>'+(irr.s<0?'練習':'ステージ'+(irr.s+1))+'</span><b>'+(irr.i+1)+' / '+IRR_PER+'</b></div>'
+    +'<div class="irr-bar"><i style="width:'+(irr.i/IRR_PER*100)+'%"></i></div>';
+  h+='<div class="irr-card"><div class="irr-q">日本語に合う形を、順番にタップ</div><div class="irr-jp">'+v[0]+'</div><div class="irr-slots">';
+  labels.forEach(function(l,i){
+    var p=irr.picked[i]!=null?irr.cards[irr.picked[i]]:'', cls=irr.res?(p===ans[i]?'ok':'ng'):(p?'f':(i===irr.picked.length?'cur':''));
+    h+='<div class="irr-slot '+cls+'"><small>'+l+'</small><b>'+p+'</b>'+(irr.res&&p!==ans[i]?'<span class="fix">→ '+ans[i]+'</span>':'')+'</div>';
+  });
+  h+='</div>';
+  if(irr.res){
+    h+='<div class="irr-res '+irr.res+'">'+(irr.res==='ok'?'⭕ 正解！':'❌ おしい！')+'</div>'
+      +'<button class="irr-say" onclick="irrSay()">🔊 '+ans.join(' - ')+'</button>'
+      +'<button class="next-btn" id="irr-next">'+(irr.i+1>=IRR_PER?'結果を見る':'次へ ▶')+'</button>';
+  } else {
+    h+='<div class="irr-grid9">';
+    irr.cards.forEach(function(c,ci){ var u=irr.picked.indexOf(ci)>=0; h+='<button class="irr-c'+(u?' used':'')+'" data-ci="'+ci+'"'+(u?' disabled':'')+'>'+c+'</button>'; });
+    h+='</div><button class="irr-undo" onclick="irrUndo()"'+(irr.picked.length?'':' disabled')+'>↩ 1つ戻す</button><div class="irr-hint">同じ形のカードは、どれを押してもOK</div>';
+  }
+  el.innerHTML=h+'</div>';
+  el.querySelectorAll('[data-ci]').forEach(function(b){ b.addEventListener('click',function(){ irrPick(+this.dataset.ci); }); });
+  var nx=document.getElementById('irr-next'); if(nx) nx.onclick=irrNext;
+}
+function irrSay(){ var v=IRR[irr.items[irr.i]]; speakWord([v[1],v[2].replace('・',', '),v[3]].join(', ')); }
+function irrPick(ci){
+  if(!irr||irr.res||irr.picked.length>=3||irr.picked.indexOf(ci)>=0) return;
+  irr.picked.push(ci);
+  if(irr.picked.length===3){
+    var v=IRR[irr.items[irr.i]], ok=irr.picked.every(function(c,i){ return irr.cards[c]===v[i+1]; });
+    irr.res=ok?'ok':'ng';
+    if(ok){ irr.ok++; playCorrect(); } else { irr.wrong.push(irr.items[irr.i]); playWrong(); }
+    setTimeout(irrSay,ok?350:700);
+  }
+  renderContent();
+  if(irr&&irr.res==='ok'){ var my=irr.i; setTimeout(function(){ if(irr&&irr.i===my&&irr.res&&mode==='irr') irrNext(); },1800); }
+}
+function irrUndo(){ if(irr&&!irr.res&&irr.picked.length){ irr.picked.pop(); renderContent(); } }
+function irrNext(){
+  if(!irr||!irr.res) return;
+  irr.i++;
+  if(irr.i>=IRR_PER){ irrFinish(); } else irrNewQ();
+  renderContent(); window.scrollTo(0,0);
+}
+function irrFinish(){
+  irr.done=true; var s=irr.s, perfect=irr.ok===IRR_PER;
+  irr.gain=[];
+  if(s>=0) irrSaveBest(s,irr.ok);
+  if(econ&&currentUser&&!currentUser.isGuest&&s>=0){
+    var ev=evState();
+    if(perfect&&!ev.snow[s]&&winterActive()){
+      ev.snow[s]=evToday(); irr.newSnow=true;
+      var n=snowCount(ev);
+      if(n>=4&&!ev.snowR4){ ev.snowR4=1; addCoins(100); irr.gain.push(pripoIcon(16)+' +100プリポ（❄️4個）'); }
+      if(n>=8&&!ev.snowR8){ ev.snowR8=1; ev.kama=evToday(); addCoins(200); irr.gain.push(pripoIcon(16)+' +200プリポ（❄️8個コンプリート）','⛄ 称号「不規則動詞マスター」','⛄ かまくらが街に建った！'); }
+      econSave(true);
+    }
+    saveLog('irr',grade,irr.ok,IRR_PER,null);
+    if(typeof completeTask==='function') setTimeout(function(){ completeTask('❄️ 不規則動詞 ステージ'+(s+1)); },1200);
+  }
+  try{ playSfx(perfect?'clear':'bonus',perfect?playCorrect:null); }catch(e){}
+  evRenderHome();
+}
+function renderIrrEnd(el){
+  var perfect=irr.ok===IRR_PER;
+  var h='<div class="irr-card irr-end"><div class="irr-big">'+(perfect?'🏆':'📝')+'</div><div class="irr-score">'+irr.ok+' / '+IRR_PER+'</div>'
+    +'<div class="irr-msg">'+(perfect?(irr.newSnow?'パーフェクト！ ❄️ ゲット！':'パーフェクト！'):'あと'+(IRR_PER-irr.ok)+'問！全問正解で ❄️')+'</div>';
+  if(irr.newSnow) h+='<div class="irr-snowget">❄️</div>';
+  (irr.gain||[]).forEach(function(g){ h+='<div class="irr-gain">'+g+'</div>'; });
+  if(irr.wrong.length){
+    h+='<div class="irr-wl"><div class="irr-wl-t">まちがえた動詞</div>';
+    irr.wrong.forEach(function(k){ var v=IRR[k]; h+='<div class="irr-w"><span>'+v[0]+'</span><b>'+v[1]+' - '+v[2]+' - '+v[3]+'</b></div>'; });
+    h+='</div>';
+  }
+  var s=irr.s;
+  h+='<div class="irr-btns"><button class="next-btn" onclick="irrStart('+s+')">🔁 もう一度</button><button class="irr-undo" onclick="irr=null;renderContent()">ステージ一覧へ</button></div></div>';
+  el.innerHTML=h;
+}
+setTimeout(evRenderHome,0);
 
 </script>
 </body>
