@@ -147,7 +147,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div id="notice-list">
       <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px">
         <span style="color:#888;white-space:nowrap;min-width:90px">2026-12</span>
-        <span style="color:#111">名簿をクラウドに移し、ログインに合言葉を追加。バックアップ機能を追加</span>
+        <span style="color:#111">名簿をクラウドに移し、名簿に登録した人だけが記録を読める仕組みに変更。バックアップ機能を追加</span>
       </div>
     </div>
   </div>
@@ -167,10 +167,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="setup-btn" id="backup-btn">① 全記録をバックアップ</button>
         <button class="setup-btn" id="import-btn">② 旧index.htmlから名簿を取り込む</button>
-        <button class="setup-btn" id="issue-btn">③ 合言葉をまとめて発行</button>
+        <button class="setup-btn" id="issue-btn">③ 続きを登録（②が途中で止まったとき）</button>
         <input type="file" id="import-file" accept=".html,.txt" style="display:none">
       </div>
-      <div id="setup-status" style="font-size:12px;color:#7A5C00;margin-top:8px">未発行の人だけに合言葉を作ります。発行後は下の「QRコード印刷」で配布カードを印刷できます。</div>
+      <div id="setup-status" style="font-size:12px;color:#7A5C00;margin-top:8px">①→②の順に押してください。終わるまで画面を開いたままにします。</div>
     </div>
 
     <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-bottom:16px">
@@ -793,7 +793,7 @@ function renderQRContent(){
       '<div class="qr-single-wrap">' +
         '<div id="qr-url-single" style="width:200px;height:200px"></div>' +
         '<div class="qr-single-url">' + APP_URL + '</div>' +
-        '<div style="font-size:12px;color:#888;text-align:center">スキャン後、各自IDと合言葉を入力してログイン</div>' +
+        '<div style="font-size:12px;color:#888;text-align:center">スキャン後、各自IDを入力してログイン</div>' +
       '</div>';
     setTimeout(function(){
       var box = document.getElementById('qr-url-single');
@@ -831,7 +831,7 @@ function renderIndividualCards(group){
   var students = [];
   Object.keys(_rosterCache).sort().forEach(function(id){
     var r = _rosterCache[id], ac = _accounts[id];
-    if(ac && ac.uid && ac.pass && (group === 'all' || group === r.group)) students.push({sid:id, name:r.name, group:r.group, pass:ac.pass});
+    if(ac && ac.uid && (group === 'all' || group === r.group)) students.push({sid:id, name:r.name, group:r.group});
   });
   var label = document.getElementById('qr-count-label');
   if(label) label.textContent = students.length + '名';
@@ -841,13 +841,12 @@ function renderIndividualCards(group){
   _qrInstances = [];
 
   students.forEach(function(s){
-    var url = APP_URL + '#k=' + s.sid + '.' + s.pass;
+    var url = APP_URL + '?sid=' + s.sid;
     var card = document.createElement('div');
     card.className = 'qr-card';
     card.innerHTML =
       '<div class="qr-card-name">' + esc(s.name) + '</div>' +
       '<div class="qr-card-id">ID: ' + s.sid + ' [' + s.group + ']</div>' +
-      '<div class="qr-card-id">合言葉: <b style="font-family:monospace;font-size:14px">' + s.pass + '</b></div>' +
       '<div id="qr-' + s.sid + '" style="width:100px;height:100px;display:flex;align-items:center;justify-content:center"></div>' +
       '<div class="qr-card-label">📱 スキャンで自動ログイン</div>';
     grid.appendChild(card);
@@ -1017,7 +1016,7 @@ function renderPronCard(){
    ここで登録した生徒がアプリ本体でログインできる。
    =================================================================== */
 var _rosterCache = {};
-var _accounts = {};   // accounts/{ID}: { uid, pass }  合言葉の控え（先生だけが読める）
+var _accounts = {};   // accounts/{ID}: { uid }  ログイン登録の控え（先生だけが読める）
 var _rosterActiveTab = 'S';
 
 function initRoster(){
@@ -1066,14 +1065,12 @@ function renderRosterList(){
     h += '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #eee;border-radius:8px;margin-bottom:6px">'
       + '<span style="font-family:monospace;font-size:13px;color:#888;min-width:74px">' + esc(id) + '</span>'
       + '<span style="flex:1;font-size:14px;font-weight:600;color:#111">' + esc(s.name) + '</span>'
-      + '<span style="font-family:monospace;font-size:13px;color:#185FA5">' + esc(accountReady(id) ? _accounts[id].pass : '未発行') + '</span>'
-      + '<button class="roster-pass" data-id="' + esc(id) + '" style="font-size:12px;padding:4px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555;cursor:pointer">' + (accountReady(id) ? '合言葉を変える' : '発行') + '</button>'
+      + (accountReady(id) ? '' : '<span style="font-size:12px;color:#A32D2D">ログイン未登録</span>')
       + '<button class="roster-edit" data-id="' + esc(id) + '" style="font-size:12px;padding:4px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555;cursor:pointer">編集</button>'
       + '<button class="roster-del" data-id="' + esc(id) + '" style="font-size:12px;padding:4px 10px;border:1px solid #F0C0C0;border-radius:6px;background:#fff;color:#A32D2D;cursor:pointer">削除</button>'
       + '</div>';
   });
   list.innerHTML = h;
-  list.querySelectorAll('.roster-pass').forEach(function(b){ b.addEventListener('click', function(){ b.disabled = true; rosterPass(b.dataset.id); }); });
   list.querySelectorAll('.roster-edit').forEach(function(b){ b.addEventListener('click', function(){ rosterEdit(b.dataset.id); }); });
   list.querySelectorAll('.roster-del').forEach(function(b){ b.addEventListener('click', function(){ rosterDelete(b.dataset.id); }); });
 }
@@ -1096,8 +1093,8 @@ function rosterAdd(){
     _rosterActiveTab = group;
     document.querySelectorAll('#roster-tabs .filter-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.rgroup===group); });
     renderRosterList();
-    showMsg('✓ ' + name + ' さんを登録しました。合言葉を発行中…', true);
-    return issueOne(id).then(function(){ renderRosterList(); renderQRContent(); showMsg('✓ ' + name + ' さんを登録しました（合言葉: ' + _accounts[id].pass + '）', true); });
+    showMsg('✓ ' + name + ' さんを登録中…', true);
+    return issueOne(id).then(function(){ renderRosterList(); renderQRContent(); showMsg('✓ ' + name + ' さんを登録しました', true); });
   }).catch(function(e){ showMsg('登録に失敗しました: ' + e.message, false); });
 }
 
@@ -1131,14 +1128,10 @@ function rosterDelete(id){
   }).catch(function(e){ alert('削除に失敗しました: ' + e.message); });
 }
 
-// ---------- 合言葉（ログイン用アカウント） ----------
+// ---------- ログイン用アカウント ----------
 // members/{uid}: { sid, name, group }  … 本人とIDのひもづけ。これがある人だけがデータを読める
-var PASS_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';   // まぎらわしい i l o 0 1 は使わない
-function newPass(){
-  var out = '', buf = new Uint8Array(1);
-  while(out.length < 6){ crypto.getRandomValues(buf); if(buf[0] < 248) out += PASS_CHARS[buf[0] % 31]; }
-  return out;
-}
+// ログインはIDだけ。index.html の signInStudent と同じ決まりで作る
+function passOf(id){ return 'z-' + id; }
 function accountReady(id){ return !!(_accounts[id] && _accounts[id].uid); }
 var _subAuth = null;
 // 先生のログインを保ったまま生徒のアカウントを操作するための別接続
@@ -1147,44 +1140,21 @@ function subAuth(){
   return _subAuth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function(){ return _subAuth; });
 }
 function issueOne(id){
-  var r = _rosterCache[id], ref = db.collection('accounts').doc(id), ac = _accounts[id] || {};
-  var pass = ac.pass || newPass();
-  // 先に控えを保存してからアカウントを作る（途中で切れてもやり直せる）
-  return (ac.pass ? Promise.resolve() : ref.set({ pass:pass, uid:'' })).then(function(){
-    _accounts[id] = { pass:pass, uid:ac.uid || '' };
-    if(ac.uid) return ac.uid;
-    return subAuth().then(function(a){
-      return a.createUserWithEmailAndPassword(id + MAIL_DOMAIN, pass).catch(function(e){
-        if(e.code === 'auth/email-already-in-use') return a.signInWithEmailAndPassword(id + MAIL_DOMAIN, pass);
-        throw e;
-      }).then(function(c){ return a.signOut().then(function(){ return c.user.uid; }); });
-    });
-  }).then(function(uid){
+  var r = _rosterCache[id], pass = passOf(id);
+  return (accountReady(id) ? Promise.resolve(_accounts[id].uid) : subAuth().then(function(a){
+    return a.createUserWithEmailAndPassword(id + MAIL_DOMAIN, pass).catch(function(e){
+      if(e.code === 'auth/email-already-in-use') return a.signInWithEmailAndPassword(id + MAIL_DOMAIN, pass);   // 前回途中で切れた・再登録した場合
+      throw e;
+    }).then(function(c){ return a.signOut().then(function(){ return c.user.uid; }); });
+  })).then(function(uid){
     var ba = db.batch();
-    ba.set(ref, { pass:pass, uid:uid });
+    ba.set(db.collection('accounts').doc(id), { uid:uid });
     ba.set(db.collection('members').doc(uid), { sid:id, name:r.name, group:r.group });
-    return ba.commit().then(function(){ _accounts[id] = { pass:pass, uid:uid }; });
+    return ba.commit().then(function(){ _accounts[id] = { uid:uid }; });
   });
 }
-function rosterPass(id){
-  var ready = accountReady(id);
-  if(ready && !confirm(_rosterCache[id].name + ' さんの合言葉を新しくしますか？\n\n今の合言葉と配布済みのQRは使えなくなります。')){ renderRosterList(); return; }
-  (ready ? changePass(id) : issueOne(id)).then(function(){ renderRosterList(); renderQRContent(); })
-    .catch(function(e){ renderRosterList(); alert('できませんでした: ' + authErr(e)); });
-}
-function changePass(id){
-  var ac = _accounts[id], ref = db.collection('accounts').doc(id), next = newPass();
-  return ref.set({ next:next }, { merge:true }).then(subAuth).then(function(a){
-    var mail = id + MAIL_DOMAIN;
-    return a.signInWithEmailAndPassword(mail, ac.pass).catch(function(e){
-      if(ac.next) return a.signInWithEmailAndPassword(mail, ac.next);   // 前回の変更が途中で切れていた場合
-      throw e;
-    }).then(function(c){ return c.user.updatePassword(next); }).then(function(){ return a.signOut(); });
-  }).then(function(){ return ref.set({ pass:next, uid:ac.uid }); })
-    .then(function(){ _accounts[id] = { pass:next, uid:ac.uid }; });
-}
 function authErr(e){
-  if(/too-many-requests/.test(e.code)) return '短時間に作れる数の上限です。1時間ほどおいて、もう一度押すと続きから再開します';
+  if(/too-many-requests/.test(e.code)) return '短時間に作れる数の上限です。1時間ほどおいて、③を押すと続きから再開します';
   if(/email-already-in-use|wrong-password|invalid-credential|invalid-login/.test(e.code)) return 'このIDのアカウントが別に作られています。Firebaseの画面で削除してからやり直してください';
   return e.message || String(e);
 }
@@ -1194,13 +1164,12 @@ function issueAll(){
   var ids = Object.keys(_rosterCache).filter(function(id){ return !accountReady(id); }).sort(function(a,b){
     var x = _rosterCache[a].group + a, y = _rosterCache[b].group + b; return x < y ? -1 : 1;   // S → T
   }), btn = document.getElementById('issue-btn'), done = 0;
-  if(!ids.length){ setupStatus('全員に発行済みです。'); return; }
-  if(!confirm(ids.length + '名に合言葉を発行します。よろしいですか？')) return;
+  if(!ids.length){ setupStatus('全員がログインできます。'); return; }
   btn.disabled = true;
   ids.reduce(function(p, id){
-    return p.then(function(){ return issueOne(id); }).then(function(){ setupStatus('発行中… ' + (++done) + ' / ' + ids.length); });
-  }, Promise.resolve()).then(function(){ setupStatus('✓ ' + done + '名に発行しました。下の「QRコード印刷」から配布カードを印刷できます。'); })
-    .catch(function(e){ setupStatus(done + '名まで発行しました。残りは止まっています：' + authErr(e)); })
+    return p.then(function(){ return issueOne(id); }).then(function(){ setupStatus('ログインの準備中… ' + (++done) + ' / ' + ids.length); });
+  }, Promise.resolve()).then(function(){ setupStatus('✓ 完了しました。全' + Object.keys(_rosterCache).length + '名がログインできます。'); })
+    .catch(function(e){ setupStatus('あと' + (ids.length - done) + '名が残っています：' + authErr(e)); })
     .then(function(){ btn.disabled = false; renderRosterList(); renderQRContent(); });
 }
 
@@ -1213,11 +1182,11 @@ function importRoster(){
     var line = (t.match(/var STUDENTS\s*=\s*\{[^\n]*/) || [''])[0], re = /"(\d{8})"\s*:\s*"([^"]+)"/g, m, add = [];
     while((m = re.exec(line))) if(!_rosterCache[m[1]]) add.push({ id:m[1], name:m[2], group:m[1].indexOf('00') === 0 ? 'T' : 'S' });
     if(!line){ setupStatus('このファイルには名簿が見つかりません。修正前の index.html を選んでください。'); return; }
-    if(!add.length){ setupStatus('全員すでに登録されています。'); return; }
+    if(!add.length){ setupStatus('全員すでに登録されています。'); return issueAll(); }
     if(!confirm(add.length + '名をクラウドの名簿に登録します。よろしいですか？')) return;
     var ba = db.batch();
     add.forEach(function(s){ ba.set(db.collection('roster').doc(s.id), { name:s.name, group:s.group, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); });
-    return ba.commit().then(loadRoster).then(function(){ setupStatus('✓ ' + add.length + '名を登録しました。次に③を押してください。'); });
+    return ba.commit().then(loadRoster).then(function(){ setupStatus('✓ ' + add.length + '名を登録しました。'); return issueAll(); });
   }).catch(function(e){ setupStatus('取り込みに失敗しました：' + e.message); });
 }
 
@@ -1227,8 +1196,7 @@ function backupAll(){
   btn.disabled = true;
   function keep(snap){ snap.forEach(function(d){ out.docs[d.ref.path] = d.data(); n++; }); setupStatus('読み込み中… ' + n + '件'); }
   var opt = { source:'server' };
-  // accounts（合言葉の控え）はファイルに残さない
-  Promise.all(['users','battles','roster','members'].map(function(c){ return db.collection(c).get(opt).then(function(s){ keep(s); return s; }); })).then(function(r){
+  Promise.all(['users','battles','roster','members','accounts'].map(function(c){ return db.collection(c).get(opt).then(function(s){ keep(s); return s; }); })).then(function(r){
     var ids = r[0].docs.map(function(d){ return d.ref; });
     return ids.reduce(function(p, ref){
       return p.then(function(){ return Promise.all(['logs','voiceMisses'].map(function(c){ return ref.collection(c).get(opt).then(keep); })); });
