@@ -353,6 +353,34 @@ body.in-page #content-area{animation:pgin .22s ease-out}
 #town-full .map-wrap{border-radius:0}
 #town-full .tf-box.decay1 .map-wrap{background:linear-gradient(180deg,#C9D6E3,#E6ECF2)}#town-full .tf-box.decay2 .map-wrap{background:linear-gradient(180deg,#A9AEB6,#CFCFD2)}#town-full .tf-box.decay3 .map-wrap{background:linear-gradient(180deg,#6E6A72,#9A949A)}
 #town-full .ts-b{cursor:pointer}
+body.th-winter{background:linear-gradient(170deg,#D0EBFF,#E7F5FF 45%,#F8FBFF)!important}body.th-winter .app{background:rgba(247,251,255,.92)}
+body.th-winter::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.7;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 120px,#fff,transparent),radial-gradient(3px 3px at 150px 60px,#fff,transparent),radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(3px 3px at 300px 40px,#fff,transparent);background-size:320px 200px;animation:thsnow 14s linear infinite}
+@keyframes thsnow{from{background-position:0 0}to{background-position:60px 400px}}
+.st-th.lock{opacity:.55}.st-th-note{font-size:11px;color:#868E96;margin-top:6px}
+.snow-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;transition:opacity 1.1s}.snow-layer.fixed{position:fixed;z-index:9999}.snow-layer.out{opacity:0}
+.snowflake{position:absolute;top:-30px;color:#fff;text-shadow:0 0 4px rgba(120,170,230,.9);animation-name:snowfall,snowsway;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite;animation-direction:normal,alternate}
+@keyframes snowfall{from{transform:translateY(-30px)}to{transform:translateY(110vh)}}
+@keyframes snowsway{from{margin-left:-14px}to{margin-left:14px}}
+#login-overlay.winter{background:linear-gradient(180deg,#0B1D3A,#1C4E80 60%,#7FB3E0)!important}
+#login-overlay.winter .login-card{position:relative;z-index:2;border:3px solid #fff;box-shadow:0 0 0 4px #A5D8FF,0 12px 40px rgba(0,0,0,.35);background:linear-gradient(180deg,#fff,#F3F9FF)}
+.lw-ribbon{margin:-6px -6px 10px;padding:8px;border-radius:12px;text-align:center;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(90deg,#C92A2A,#2B8A3E);letter-spacing:.5px}
+.lw-sub{font-size:12px;color:#1864AB;background:#E7F5FF;border-radius:8px;padding:6px 8px;margin:-10px 0 12px;text-align:center;font-weight:700}
+.irr-tabs{display:flex;gap:6px;margin-bottom:10px}.irr-tabs button{flex:1;border:none;border-radius:12px;padding:10px;font-weight:900;font-size:14px;background:#E9ECEF;color:#495057;cursor:pointer}.irr-tabs button.on{background:#1864AB;color:#fff}
+.irr-sec{font-size:13px;font-weight:900;color:#1864AB;margin:12px 2px 6px}
+.irr-rw{display:flex;flex-direction:column;gap:4px;font-size:11px;margin-bottom:8px}.irr-rw span{background:#E7F5FF;color:#1864AB;border-radius:8px;padding:4px 8px}.irr-rw span.got{background:#FFD43B;color:#5C3B00;font-weight:900}
+.irr-80{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:16px;padding:12px;background:linear-gradient(120deg,#5F3DC4,#1C7ED6);color:#fff;cursor:pointer;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.i80-ic{font-size:28px}.i80-m{flex:1;min-width:0;line-height:1.35}.i80-m b{display:block;font-size:15px}.i80-m small{font-size:11px;opacity:.95}
+.i80-best{font-size:18px;font-weight:900;text-align:right;line-height:1.1}.i80-best small{display:block;font-size:10px;opacity:.85}
+.irr-ok{font-size:12px;color:#2B8A3E}.irr-time{font-size:15px;color:#495057;margin:2px 0}.irr-time b{color:#E8590C}
+.irr-load{text-align:center;color:#888;font-size:13px;padding:24px 8px;line-height:1.7}.irr-rk-note{font-size:11px;color:#868E96;margin:0 2px 6px}
+.irr-rk{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:13px}
+.irr-rk.top{background:#FFF9DB}.irr-rk.me{outline:2px solid #4C6EF5;background:#EDF2FF}
+.irr-rk .rk-n{width:26px;text-align:center;font-weight:900;font-size:15px;flex:none}.irr-rk .rk-nm{flex:1;min-width:0;line-height:1.25}.irr-rk .rk-nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.irr-rk .rk-nm small{font-size:10px;color:#888}
+.irr-rk .rk-sn{font-size:11px;color:#1864AB;flex:none}.irr-rk .rk-sc{font-weight:900;font-size:17px;flex:none}.irr-rk .rk-sc small{font-size:10px;color:#888}.irr-rk .rk-t{font-size:11px;color:#868E96;width:34px;text-align:right;flex:none}
+.tp-card{background:linear-gradient(180deg,#fff,#E7F5FF)}.tp-prev{font-size:40px;color:#74C0FC;letter-spacing:10px;margin-bottom:4px}.tp-t{font-size:18px;font-weight:900;margin-bottom:6px}.tp-d{font-size:13px;color:#495057;line-height:1.7;margin-bottom:12px}
+.nisa-cap{margin:8px 0 4px;font-size:11px;color:#495057}.nisa-cap-bar{height:7px;background:#E9ECEF;border-radius:4px;overflow:hidden;margin-bottom:3px}.nisa-cap-bar i{display:block;height:100%;background:linear-gradient(90deg,#40C057,#2B8A3E)}
+.nisa-full{font-size:11px;color:#E8590C;font-weight:800;margin-bottom:4px}
+
 #event-box{margin:0 0 8px}
 .ev-ban{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:16px;padding:8px 12px;margin-bottom:8px;cursor:pointer;text-align:left;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .ev-ban.xmas{background:linear-gradient(120deg,#C92A2A,#E8590C)}.ev-ban.winter{background:linear-gradient(120deg,#1864AB,#3BC9DB)}
@@ -994,7 +1022,7 @@ function nickCheck(n){
 
 // ===== 設定 =====
 var SET={theme:'default',mute:false,sfx:true,auto:true,rate:0.85,big:false};
-var THEMES=[['default','いつもの','linear-gradient(160deg,#FFF4E0,#E6F4FF,#F1E9FF)'],['white','白','#fff'],['dark','ダーク','#212529'],['blue','ブルー','linear-gradient(160deg,#D0EBFF,#74C0FC)'],['pink','ピンク','linear-gradient(160deg,#FFF0F6,#FCC2D7)'],['mint','ミント','linear-gradient(160deg,#E6FCF5,#96F2D7)'],['lav','ラベンダー','linear-gradient(160deg,#F3F0FF,#D0BFFF)'],['lemon','レモン','linear-gradient(160deg,#FFF9DB,#FFEC99)']];
+var THEMES=[['default','いつもの','linear-gradient(160deg,#FFF4E0,#E6F4FF,#F1E9FF)'],['winter','❄️ 冬','linear-gradient(160deg,#E7F5FF,#A5D8FF 55%,#4DABF7)',1],['white','白','#fff'],['dark','ダーク','#212529'],['blue','ブルー','linear-gradient(160deg,#D0EBFF,#74C0FC)'],['pink','ピンク','linear-gradient(160deg,#FFF0F6,#FCC2D7)'],['mint','ミント','linear-gradient(160deg,#E6FCF5,#96F2D7)'],['lav','ラベンダー','linear-gradient(160deg,#F3F0FF,#D0BFFF)'],['lemon','レモン','linear-gradient(160deg,#FFF9DB,#FFEC99)']];
 function setLoad(){ try{ var o=JSON.parse(localStorage.getItem('eiken_settings')||'{}'); for(var k in o) SET[k]=o[k]; }catch(e){} setApply(); }
 function setSave(){ try{ localStorage.setItem('eiken_settings',JSON.stringify(SET)); }catch(e){} setApply(); }
 function setApply(){
@@ -1039,7 +1067,9 @@ function renderSettings(el){
   h+='</div><div class="st-tg"><span>💬 案内人の声かけ</span><button class="sw'+(!SET.guideOff?' on':'')+'" data-gk="guideOff"></button></div>';
   h+='<button class="st-btn sub" id="st-tut" style="margin-top:8px;font-size:13px">📖 チュートリアルをもう一度見る</button></div>';
   h+='<div class="st-sec"><div class="st-h">🎨 テーマ</div><div class="st-themes">';
-  THEMES.forEach(function(t){ h+='<button class="st-th'+(SET.theme===t[0]?' on':'')+'" data-th="'+t[0]+'"><i style="background:'+t[2]+'"></i>'+t[1]+'</button>'; });
+  THEMES.forEach(function(t){ var lock=t[3]&&!(typeof winterThemeOK==='function'&&winterThemeOK());
+    h+='<button class="st-th'+(SET.theme===t[0]?' on':'')+(lock?' lock':'')+'" data-th="'+t[0]+'"'+(lock?' data-lock="1"':'')+'><i style="background:'+t[2]+'"></i>'+(lock?'🔒 ':'')+t[1]+'</button>'; });
+  h+='<div class="st-th-note">❄️ 冬テーマ：冬期講習イベントの「80問テスト」で9割以上とるともらえます</div>';
   h+='</div></div>';
   h+='<div class="st-sec"><div class="st-h">🔊 音</div>';
   h+='<div class="st-tg"><span>🔇 音を全部消す</span><button class="sw'+(SET.mute?' on':'')+'" data-k="mute"></button></div>';
@@ -1065,7 +1095,7 @@ function renderSettings(el){
   el.querySelectorAll('[data-gd]').forEach(function(b){ b.onclick=function(){ SET.guide=this.dataset.gd; setSave(); renderSettings(el); guideVoice('T00',SET.guide); }; });
   el.querySelectorAll('[data-gk]').forEach(function(b){ b.onclick=function(){ SET.guideOff=!SET.guideOff; setSave(); renderSettings(el); }; });
   var tt2=document.getElementById('st-tut'); if(tt2) tt2.onclick=function(){ try{ localStorage.removeItem(tutKey()); }catch(e){} tutStart(); };
-  el.querySelectorAll('[data-th]').forEach(function(b){ b.onclick=function(){ SET.theme=this.dataset.th; setSave(); renderSettings(el); }; });
+  el.querySelectorAll('[data-th]').forEach(function(b){ b.onclick=function(){ if(this.dataset.lock){ showToast('🔒 不規則動詞の80問テストで9割以上とるともらえます',3000); return; } SET.theme=this.dataset.th; setSave(); renderSettings(el); }; });
   el.querySelectorAll('.sw').forEach(function(b){ b.onclick=function(){ var k=this.dataset.k; SET[k]=(k==='mute')?!SET.mute:(SET[k]===false); setSave(); renderSettings(el); if(k==='sfx'&&SET.sfx) playCorrect(); }; });
   el.querySelectorAll('[data-rate]').forEach(function(b){ b.onclick=function(){ SET.rate=parseFloat(this.dataset.rate); setSave(); renderSettings(el); speakWord('Good morning'); }; });
   el.querySelectorAll('[data-big]').forEach(function(b){ b.onclick=function(){ SET.big=this.dataset.big==='1'; setSave(); renderSettings(el); }; });
@@ -2971,6 +3001,7 @@ function econInit(cloud){
   renderMission();
   if(mode==='town') renderContent();
   if(items.length) showBonus(items,sum,false);
+  if(xi&&typeof snowStart==='function') setTimeout(function(){ snowStart(9000); },150);
   if(typeof btSyncIncoming==='function'&&!currentUser.isGuest) setTimeout(btSyncIncoming,800);
 }
 
@@ -3691,8 +3722,11 @@ function buildOrUpgrade(id){
 // ---- 銀行：つみたてNISA ----
 // 入れたプリポは、ミッションを達成した日に1回だけ増えたり減ったりする（平均すると少しずつ増える）。
 // 銀行のレベルが高いほど増えやすい。勉強した日しか動かないので「続けるほど得」になる。
-var NISA_BASE=[0,0.4,0.6,0.8,1.0,1.2];   // 1日の平均の増え方（%）Lv.1〜5
-var NISA_SWING=1.5;                       // ふれ幅（±%）
+// 4日に3日は増える。増える幅は銀行のレベルが上がるほど大きい。減る日（4日に1日）は −0.3〜−1.5%
+var NISA_UP=[[0,0],[0.3,1.2],[0.4,1.6],[0.5,2.0],[0.6,2.5],[0.8,3.0]];   // 増える日の幅（%）Lv.1〜5
+var NISA_DOWN=[0.3,1.5], NISA_DOWN_P=0.25;
+var NISA_CAP=[0,200,500,1000,2000,3000];  // 入れられる上限（入れた元本で数える。増えた分は数えない）
+function nisaRoom(){ var n=townX().nisa; return Math.max(0,Math.floor(NISA_CAP[bLevel('bank')]-n.prin)); }
 function nisaHTML(){
   var n=townX().nisa, bal=Math.floor(n.bal), gain=Math.floor(n.bal-n.prin), lv=bLevel('bank');
   var h='<div class="nisa"><div class="nisa-head">📈 つみたてNISA</div>';
@@ -3700,14 +3734,17 @@ function nisaHTML(){
   h+='<div class="nisa-sub">入れた分 '+Math.floor(n.prin).toLocaleString()+'　／　<b style="color:'+(gain>=0?'#2B8A3E':'#C92A2A')+'">'+(gain>=0?'+':'')+gain.toLocaleString()+'</b></div>';
   if(n.hist.length) h+='<div class="nisa-hist">'+n.hist.map(function(x){ return '<span class="'+(x.r>=0?'up':'dn')+'">'+(x.r>=0?'+':'')+x.r.toFixed(1)+'%</span>'; }).join('')+'</div>';
   h+='<div class="nisa-row">';
-  [10,50,100].forEach(function(v){ h+='<button class="nisa-btn" data-nisa="in'+v+'"'+(econ.coins<v?' disabled':'')+'>+'+v+'</button>'; });
+  var room=nisaRoom();
+  [10,50,100].forEach(function(v){ var x=Math.min(v,room); h+='<button class="nisa-btn" data-nisa="in'+v+'"'+(econ.coins<x||x<1?' disabled':'')+'>+'+v+'</button>'; });
   h+='</div><div class="nisa-row"><button class="nisa-btn out" data-nisa="out50"'+(bal<50?' disabled':'')+'>−50</button><button class="nisa-btn out" data-nisa="outall"'+(bal<1?' disabled':'')+'>ぜんぶ出す</button></div>';
-  h+='<div class="nisa-note">🏦 Lv.'+lv+'　📈 平均 +'+NISA_BASE[lv]+'%／日（🎯達成日）</div></div>';
+  h+='<div class="nisa-cap"><div class="nisa-cap-bar"><i style="width:'+Math.min(100,Math.floor(n.prin)/NISA_CAP[lv]*100)+'%"></i></div><span>入れた分 '+Math.floor(n.prin)+' / 上限 '+NISA_CAP[lv]+'</span></div>';
+  if(room<1) h+='<div class="nisa-full">上限まで入れました。'+(lv<5?'銀行を強化すると上限が '+NISA_CAP[lv+1]+' に増えます':'')+'</div>';
+  h+='<div class="nisa-note">🏦 Lv.'+lv+'　📈 4日に3日は +'+NISA_UP[lv][0]+'〜'+NISA_UP[lv][1]+'%／📉 4日に1日は −'+NISA_DOWN[0]+'〜'+NISA_DOWN[1]+'%（🎯達成日）</div></div>';
   return h;
 }
 function nisaAction(a){
   var n=townX().nisa;
-  if(a.indexOf('in')===0){ var v=+a.slice(2); if(econ.coins<v) return; econ.coins-=v; n.bal+=v; n.prin+=v; }
+  if(a.indexOf('in')===0){ var v=Math.min(+a.slice(2),nisaRoom()); if(v<1||econ.coins<v) return; econ.coins-=v; n.bal+=v; n.prin+=v; }
   else { var w=a==='outall'?Math.floor(n.bal):Math.min(50,Math.floor(n.bal)); if(w<1) return;
     n.prin=Math.max(0,n.prin*(1-w/n.bal)); n.bal-=w; if(n.bal<1){ econ.coins+=Math.floor(n.bal); n.bal=0; n.prin=0; } econ.coins+=w; }
   econSave(true); updateUserBar(true);
@@ -3716,7 +3753,8 @@ function nisaGrow(){            // completeTask から呼ぶ（1日1回）
   if(!econ||!bLevel('bank')) return null;
   var n=townX().nisa, today=dayStr(new Date());
   if(n.bal<1||n.last===today) return null;
-  var r=NISA_BASE[bLevel('bank')]+(Math.random()*2-1)*NISA_SWING;
+  var up=NISA_UP[bLevel('bank')]||NISA_UP[1];
+  var r=Math.random()<NISA_DOWN_P?-(NISA_DOWN[0]+Math.random()*(NISA_DOWN[1]-NISA_DOWN[0])):(up[0]+Math.random()*(up[1]-up[0]));
   var before=n.bal; n.bal=Math.max(0,n.bal*(1+r/100)); n.last=today;
   n.hist.push({d:today,r:Math.round(r*10)/10}); n.hist=n.hist.slice(-7);
   return {r:r, diff:Math.floor(n.bal)-Math.floor(before)};
@@ -5445,38 +5483,51 @@ function irrCards2(v){
   return irrShuffle(cards);
 }
 
-var IRR_STAGES=8, IRR_PER=10;
+var IRR_STAGES=8, IRR_PER=10, IRR_THEME_LINE=72;   // 80問テスト：72問（9割）以上で冬テーマ
 var irr=null;   // プレイ中の状態
 function irrStageItems(s){ var a=[]; for(var i=s*IRR_PER;i<(s+1)*IRR_PER;i++) a.push(i); return a; }
 function irrBest(){ try{ return JSON.parse(store().getItem('eiken_irr_best_'+(currentUser?currentUser.uid:''))||'{}'); }catch(e){ return {}; } }
 function irrSaveBest(s,n){ var b=irrBest(); if(!(b[s]>=n)) b[s]=n; try{ store().setItem('eiken_irr_best_'+(currentUser?currentUser.uid:''),JSON.stringify(b)); }catch(e){} }
+function irrTime(sec){ sec=Math.round(sec||0); return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2); }
+function irr80Best(){ var e=econ?evState():{}; return e.irr80||null; }
+function winterThemeOK(){ return !!(econ&&econ.town&&econ.town.ev&&econ.town.ev.themeWinter); }
 function renderIrr(el){
   if(irr&&irr.items) { renderIrrQ(el); return; }
-  var ev=econ?evState():{snow:{}}, n=econ?snowCount(ev):0, best=irrBest();
+  var tab=window._irrTab||'play';
+  var ev=econ?evState():{snow:{}}, n=econ?snowCount(ev):0;
   var h='<div class="irr-head"><div class="irr-t">❄️ 冬期講習イベント</div><div class="irr-s">不規則動詞80　'+(winterActive()?'のこり'+evDaysLeft(WINTER_END)+'日（1/8まで）':'イベントは終了しました')+'</div>'
-    +'<div class="irr-snow">'+'❄️'.repeat(n)+'<span class="ev-off">'+'❄️'.repeat(IRR_STAGES-n)+'</span></div>'
-    +'<div class="irr-rw"><span class="'+(n>=4?'got':'')+'">❄️4 → '+pripoIcon(14)+'100</span><span class="'+(n>=8?'got':'')+'">❄️8 → '+pripoIcon(14)+'200 ＋ ⛄称号 ＋ かまくら</span></div></div>';
-  h+='<div class="irr-help">日本語に合う「現在形 → 過去形 → 過去分詞」を順番にタップ。ステージを10問全問正解で ❄️ ゲット！</div>';
+    +'<div class="irr-snow">'+'❄️'.repeat(n)+'<span class="ev-off">'+'❄️'.repeat(IRR_STAGES-n)+'</span></div></div>';
+  h+='<div class="irr-tabs"><button class="'+(tab==='play'?'on':'')+'" onclick="window._irrTab=\'play\';renderContent()">🎮 やること</button><button class="'+(tab==='rank'?'on':'')+'" onclick="window._irrTab=\'rank\';renderContent()">🏆 ランキング</button></div>';
+  if(tab==='rank'){ el.innerHTML=h+'<div id="irr-rank"><div class="irr-load">読み込み中…</div></div>'; irrRankLoad(); return; }
+  var best=irrBest(), b80=irr80Best();
+  h+='<div class="irr-sec">① ステージ（10問ずつ・全問正解で❄️）</div>'
+    +'<div class="irr-rw"><span class="'+(n>=4?'got':'')+'">❄️4 → '+pripoIcon(14)+'100</span><span class="'+(n>=8?'got':'')+'">❄️8 → '+pripoIcon(14)+'200 ＋ ⛄称号 ＋ かまくら</span></div>';
   h+='<div class="irr-grid">';
   for(var s=0;s<IRR_STAGES;s++){
     var got=!!ev.snow[s];
     h+='<button class="irr-st'+(got?' got':'')+'" onclick="irrStart('+s+')"><b>ステージ'+(s+1)+'</b><small>No.'+(s*IRR_PER+1)+'〜'+((s+1)*IRR_PER)+'</small>'
       +'<span class="irr-st-r">'+(got?'❄️':(best[s]!=null?best[s]+'/10':'—'))+'</span></button>';
   }
-  h+='</div><button class="irr-all" onclick="irrStart(-1)">🔀 80問からランダム10問（練習）</button>';
+  h+='</div>';
+  h+='<div class="irr-sec">② 80問テスト（ランキングに出ます）</div>'
+    +'<button class="irr-80" onclick="irrStart(-2)"><span class="i80-ic">📝</span><span class="i80-m"><b>80問ぜんぶテスト</b><small>'+IRR_THEME_LINE+'問（9割）以上で 🎁 冬の背景テーマ'+(winterThemeOK()?'（ゲット済み ✓）':'')+'</small></span>'
+    +'<span class="i80-best">'+(b80?b80.s+'/80<small>'+irrTime(b80.t)+'</small>':'▶')+'</span></button>';
+  h+='<button class="irr-all" onclick="irrStart(-1)">🔀 ランダム10問（練習）</button>';
   el.innerHTML=h;
 }
 function irrStart(s){
-  var items=s<0?irrShuffle(IRR.map(function(_,i){return i;})).slice(0,IRR_PER):irrShuffle(irrStageItems(s));
-  irr={s:s,items:items,i:0,ok:0,wrong:[]}; irrNewQ(); renderContent(); window.scrollTo(0,0);
+  var all=IRR.map(function(_,i){return i;});
+  var items=s===-2?irrShuffle(all):s===-1?irrShuffle(all).slice(0,IRR_PER):irrShuffle(irrStageItems(s));
+  irr={s:s,items:items,n:items.length,i:0,ok:0,wrong:[],t0:Date.now()}; irrNewQ(); renderContent(); window.scrollTo(0,0);
 }
 function irrNewQ(){ var v=IRR[irr.items[irr.i]]; irr.cards=irrCards2(v); irr.picked=[]; irr.res=null; }
-function irrQuit(){ if(irr&&irr.i>0&&!irr.done&&!confirm('ステージをやめますか？')) return; irr=null; renderContent(); }
+function irrQuit(){ if(irr&&irr.i>0&&!irr.done&&!confirm(irr.s===-2?'80問テストをやめますか？（記録は残りません）':'ステージをやめますか？')) return; irr=null; renderContent(); }
+function irrLabel(){ return irr.s===-2?'80問テスト':irr.s===-1?'練習':'ステージ'+(irr.s+1); }
 function renderIrrQ(el){
   if(irr.done){ renderIrrEnd(el); return; }
   var v=IRR[irr.items[irr.i]], ans=[v[1],v[2],v[3]], labels=['現在形','過去形','過去分詞'];
-  var h='<div class="irr-top"><button class="irr-x" onclick="irrQuit()">✕</button><span>'+(irr.s<0?'練習':'ステージ'+(irr.s+1))+'</span><b>'+(irr.i+1)+' / '+IRR_PER+'</b></div>'
-    +'<div class="irr-bar"><i style="width:'+(irr.i/IRR_PER*100)+'%"></i></div>';
+  var h='<div class="irr-top"><button class="irr-x" onclick="irrQuit()">✕</button><span>'+irrLabel()+'</span>'+(irr.s===-2?'<span class="irr-ok">⭕ '+irr.ok+'</span>':'')+'<b>'+(irr.i+1)+' / '+irr.n+'</b></div>'
+    +'<div class="irr-bar"><i style="width:'+(irr.i/irr.n*100)+'%"></i></div>';
   h+='<div class="irr-card"><div class="irr-q">日本語に合う形を、順番にタップ</div><div class="irr-jp">'+v[0]+'</div><div class="irr-slots">';
   labels.forEach(function(l,i){
     var p=irr.picked[i]!=null?irr.cards[irr.picked[i]]:'', cls=irr.res?(p===ans[i]?'ok':'ng'):(p?'f':(i===irr.picked.length?'cur':''));
@@ -5486,7 +5537,7 @@ function renderIrrQ(el){
   if(irr.res){
     h+='<div class="irr-res '+irr.res+'">'+(irr.res==='ok'?'⭕ 正解！':'❌ おしい！')+'</div>'
       +'<button class="irr-say" onclick="irrSay()">🔊 '+ans.join(' - ')+'</button>'
-      +'<button class="next-btn" id="irr-next">'+(irr.i+1>=IRR_PER?'結果を見る':'次へ ▶')+'</button>';
+      +'<button class="next-btn" id="irr-next">'+(irr.i+1>=irr.n?'結果を見る':'次へ ▶')+'</button>';
   } else {
     h+='<div class="irr-grid9">';
     irr.cards.forEach(function(c,ci){ var u=irr.picked.indexOf(ci)>=0; h+='<button class="irr-c'+(u?' used':'')+'" data-ci="'+ci+'"'+(u?' disabled':'')+'>'+c+'</button>'; });
@@ -5496,7 +5547,7 @@ function renderIrrQ(el){
   el.querySelectorAll('[data-ci]').forEach(function(b){ b.addEventListener('click',function(){ irrPick(+this.dataset.ci); }); });
   var nx=document.getElementById('irr-next'); if(nx) nx.onclick=irrNext;
 }
-function irrSay(){ var v=IRR[irr.items[irr.i]]; speakWord([v[1],v[2].replace('・',', '),v[3]].join(', ')); }
+function irrSay(){ if(!irr||!irr.items||irr.i>=irr.n) return; var v=IRR[irr.items[irr.i]]; speakWord([v[1],v[2].replace('・',', '),v[3]].join(', ')); }
 function irrPick(ci){
   if(!irr||irr.res||irr.picked.length>=3||irr.picked.indexOf(ci)>=0) return;
   irr.picked.push(ci);
@@ -5504,7 +5555,7 @@ function irrPick(ci){
     var v=IRR[irr.items[irr.i]], ok=irr.picked.every(function(c,i){ return irr.cards[c]===v[i+1]; });
     irr.res=ok?'ok':'ng';
     if(ok){ irr.ok++; playCorrect(); } else { irr.wrong.push(irr.items[irr.i]); playWrong(); }
-    setTimeout(irrSay,ok?350:700);
+    var qi=irr.i; setTimeout(function(){ if(irr&&irr.i===qi&&!irr.done) irrSay(); },ok?350:700);
   }
   renderContent();
   if(irr&&irr.res==='ok'){ var my=irr.i; setTimeout(function(){ if(irr&&irr.i===my&&irr.res&&mode==='irr') irrNext(); },1800); }
@@ -5513,43 +5564,129 @@ function irrUndo(){ if(irr&&!irr.res&&irr.picked.length){ irr.picked.pop(); rend
 function irrNext(){
   if(!irr||!irr.res) return;
   irr.i++;
-  if(irr.i>=IRR_PER){ irrFinish(); } else irrNewQ();
+  if(irr.i>=irr.n){ irrFinish(); } else irrNewQ();
   renderContent(); window.scrollTo(0,0);
 }
 function irrFinish(){
-  irr.done=true; var s=irr.s, perfect=irr.ok===IRR_PER;
+  irr.done=true; irr.sec=(Date.now()-irr.t0)/1000;
+  var s=irr.s, perfect=irr.ok===irr.n, login=econ&&currentUser&&!currentUser.isGuest;
   irr.gain=[];
   if(s>=0) irrSaveBest(s,irr.ok);
-  if(econ&&currentUser&&!currentUser.isGuest&&s>=0){
-    var ev=evState();
-    if(perfect&&!ev.snow[s]&&winterActive()){
+  if(login){
+    var ev=evState(), upd={};
+    if(s>=0&&perfect&&!ev.snow[s]&&winterActive()){
       ev.snow[s]=evToday(); irr.newSnow=true;
       var n=snowCount(ev);
       if(n>=4&&!ev.snowR4){ ev.snowR4=1; addCoins(100); irr.gain.push(pripoIcon(16)+' +100プリポ（❄️4個）'); }
       if(n>=8&&!ev.snowR8){ ev.snowR8=1; ev.kama=evToday(); addCoins(200); irr.gain.push(pripoIcon(16)+' +200プリポ（❄️8個コンプリート）','⛄ 称号「不規則動詞マスター」','⛄ かまくらが街に建った！'); }
-      econSave(true);
     }
-    saveLog('irr',grade,irr.ok,IRR_PER,null);
-    if(typeof completeTask==='function') setTimeout(function(){ completeTask('❄️ 不規則動詞 ステージ'+(s+1)); },1200);
+    if(s===-2){
+      var b=ev.irr80, sec=Math.round(irr.sec);
+      if(!b||irr.ok>b.s||(irr.ok===b.s&&sec<b.t)){ ev.irr80={s:irr.ok,t:sec,d:evToday()}; irr.newBest=true; }
+      if(irr.ok>=IRR_THEME_LINE&&!ev.themeWinter){ ev.themeWinter=evToday(); irr.newTheme=true; }
+    }
+    econSave(true);
+    upd.irrSnow=snowCount(ev); if(ev.irr80) upd.irr80=ev.irr80;
+    if(canSync()) db.collection('users').doc(currentUser.uid).set(upd,{merge:true}).catch(function(e){ console.warn('ランキング保存エラー',e); });
+    if(s!==-1){ saveLog('irr',grade,irr.ok,irr.n,null);
+      var lbl=irrLabel(); if(typeof completeTask==='function') setTimeout(function(){ completeTask('❄️ 不規則動詞 '+lbl); },1200); }
   }
-  try{ playSfx(perfect?'clear':'bonus',perfect?playCorrect:null); }catch(e){}
+  try{ playSfx(perfect||irr.newTheme?'clear':'bonus',perfect?playCorrect:null); }catch(e){}
   evRenderHome();
+  if(irr.newTheme){ var tries=0; (function wait(){ tries++;   // ほかのポップアップが閉じるまで待つ
+    var busy=document.querySelector('.overlay:not(.ev-ov):not(#login-overlay)')||document.getElementById('bt-pop')||(typeof btBusy==='function'&&btBusy());
+    if((busy||tries<2)&&tries<200){ setTimeout(wait,1400); return; } irrThemePopup(); })(); }
+}
+function irrThemePopup(){
+  if(document.getElementById('theme-pop')) return;
+  var o=document.createElement('div'); o.className='overlay ev-ov'; o.id='theme-pop';
+  o.innerHTML='<div class="lb-card tp-card"><div class="tp-prev"><span>❄</span><span>❅</span><span>❆</span></div>'
+    +'<div class="tp-t">🎁 冬の背景テーマをプレゼント！</div>'
+    +'<div class="tp-d">80問テストで9割以上、すごい！<br>⚙️ 設定の「背景の色」で、いつでも<b>「❄️ 冬」</b>に変えられるよ。</div>'
+    +'<button class="next-btn" id="tp-use">❄️ 今すぐ冬テーマにする</button><button class="irr-undo" id="tp-later">あとで</button></div>';
+  document.body.appendChild(o); snowStart(4500);
+  document.getElementById('tp-use').onclick=function(){ SET.theme='winter'; setSave(); o.remove(); showToast('❄️ 冬テーマにしました（設定でいつでも変えられます）',3200); };
+  document.getElementById('tp-later').onclick=function(){ o.remove(); };
 }
 function renderIrrEnd(el){
-  var perfect=irr.ok===IRR_PER;
-  var h='<div class="irr-card irr-end"><div class="irr-big">'+(perfect?'🏆':'📝')+'</div><div class="irr-score">'+irr.ok+' / '+IRR_PER+'</div>'
-    +'<div class="irr-msg">'+(perfect?(irr.newSnow?'パーフェクト！ ❄️ ゲット！':'パーフェクト！'):'あと'+(IRR_PER-irr.ok)+'問！全問正解で ❄️')+'</div>';
+  var perfect=irr.ok===irr.n, t80=irr.s===-2;
+  var h='<div class="irr-card irr-end"><div class="irr-big">'+(perfect?'🏆':t80&&irr.ok>=IRR_THEME_LINE?'🎉':'📝')+'</div><div class="irr-score">'+irr.ok+' / '+irr.n+'</div>';
+  if(t80) h+='<div class="irr-time">⏱ '+irrTime(irr.sec)+(irr.newBest?'　<b>自己ベスト！</b>':'')+'</div>';
+  if(t80) h+='<div class="irr-msg">'+(irr.ok>=IRR_THEME_LINE?(irr.newTheme?'9割達成！ 🎁 冬テーマをゲット！':'9割達成！'):'あと'+(IRR_THEME_LINE-irr.ok)+'問で 🎁 冬テーマ')+'</div>';
+  else h+='<div class="irr-msg">'+(perfect?(irr.newSnow?'パーフェクト！ ❄️ ゲット！':'パーフェクト！'):'あと'+(irr.n-irr.ok)+'問！'+(irr.s>=0?'全問正解で ❄️':''))+'</div>';
   if(irr.newSnow) h+='<div class="irr-snowget">❄️</div>';
   (irr.gain||[]).forEach(function(g){ h+='<div class="irr-gain">'+g+'</div>'; });
   if(irr.wrong.length){
-    h+='<div class="irr-wl"><div class="irr-wl-t">まちがえた動詞</div>';
+    h+='<div class="irr-wl"><div class="irr-wl-t">まちがえた動詞（'+irr.wrong.length+'）</div>';
     irr.wrong.forEach(function(k){ var v=IRR[k]; h+='<div class="irr-w"><span>'+v[0]+'</span><b>'+v[1]+' - '+v[2]+' - '+v[3]+'</b></div>'; });
     h+='</div>';
   }
   var s=irr.s;
-  h+='<div class="irr-btns"><button class="next-btn" onclick="irrStart('+s+')">🔁 もう一度</button><button class="irr-undo" onclick="irr=null;renderContent()">ステージ一覧へ</button></div></div>';
+  h+='<div class="irr-btns"><button class="next-btn" onclick="irrStart('+s+')">🔁 もう一度</button>'
+    +(t80?'<button class="irr-undo" onclick="irr=null;window._irrTab=\'rank\';renderContent()">🏆 ランキングを見る</button>':'')
+    +'<button class="irr-undo" onclick="irr=null;renderContent()">もどる</button></div></div>';
   el.innerHTML=h;
 }
+// ---- 🏆 不規則動詞ランキング（80問テストの自己ベスト）----
+function irrRankLoad(){
+  var box=document.getElementById('irr-rank'); if(!box) return;
+  if(!window.db||!canSync()){ box.innerHTML='<div class="irr-load">ログインするとランキングが見られます</div>'; return; }
+  db.collection('users').get().then(function(snap){
+    var L=[];
+    snap.forEach(function(d){
+      var u=d.data()||{}; if(d.id==='guest') return;
+      var b=u.irr80, sn=+u.irrSnow||0;
+      if(d.id===currentUser.uid&&econ){ b=evState().irr80||b; sn=snowCount(); }
+      if(!b&&!sn) return;
+      L.push({uid:d.id,name:(u.nick&&!(typeof nickCheck==='function'&&nickCheck(u.nick))?u.nick:u.name)||'名無し',title:u.townTitle||'',s:b?b.s:-1,t:b?b.t:1e9,sn:sn});
+    });
+    L.sort(function(a,b){ return b.s-a.s||a.t-b.t||b.sn-a.sn; });
+    var box2=document.getElementById('irr-rank'); if(!box2) return;
+    var h='<div class="irr-rk-note">80問テストの自己ベスト（同じ点なら速い人が上）</div>';
+    if(!L.length) h+='<div class="irr-load">まだ誰も80問テストを受けていません。<br>1番乗りしよう！</div>';
+    var mine=-1;
+    L.forEach(function(x,i){
+      var me=x.uid===currentUser.uid; if(me) mine=i;
+      if(i>=30&&!me) return;
+      h+='<div class="irr-rk'+(me?' me':'')+(i<3?' top':'')+'"><span class="rk-n">'+(i<3?['🥇','🥈','🥉'][i]:(i+1))+'</span>'
+        +'<span class="rk-nm"><b>'+x.name+'</b>'+(x.title?'<small>'+x.title+'</small>':'')+'</span>'
+        +'<span class="rk-sn">❄️'+x.sn+'</span><span class="rk-sc">'+(x.s>=0?x.s+'<small>/80</small>':'—')+'</span><span class="rk-t">'+(x.s>=0?irrTime(x.t):'')+'</span></div>';
+    });
+    if(mine<0) h+='<div class="irr-load">あなたはまだランキングに出ていません。<br>「📝 80問テスト」を受けよう！</div>';
+    box2.innerHTML=h;
+  }).catch(function(e){ console.warn(e); var b3=document.getElementById('irr-rank'); if(b3) b3.innerHTML='<div class="irr-load">読み込めませんでした</div>'; });
+}
+// ---- ❄️ 雪を降らせる ----
+function snowStart(ms,parent,n){
+  parent=parent||document.body; n=n||44;
+  var layer=document.createElement('div'); layer.className='snow-layer'+(parent===document.body?' fixed':'');
+  var chars=['❄','❅','❆','•','•'];
+  for(var i=0;i<n;i++){
+    var f=document.createElement('span'); f.className='snowflake'; f.textContent=chars[i%chars.length];
+    var sz=8+Math.random()*16;
+    f.style.cssText='left:'+(Math.random()*100)+'%;font-size:'+sz+'px;animation-duration:'+(5+Math.random()*6)+'s,'+(2+Math.random()*3)+'s;animation-delay:'+(-Math.random()*8)+'s,0s;opacity:'+(0.55+Math.random()*0.45);
+    layer.appendChild(f);
+  }
+  parent.appendChild(layer);
+  if(ms) setTimeout(function(){ layer.classList.add('out'); setTimeout(function(){ layer.remove(); },1200); },ms);
+  return layer;
+}
+// ---- ❄️ 冬のログイン画面 ----
+function loginWinter(){
+  var ov=document.getElementById('login-overlay'); if(!ov||!winterActive()||ov.classList.contains('winter')) return;
+  ov.classList.add('winter');
+  var card=ov.querySelector('.login-card');
+  if(card&&!card.querySelector('.lw-ribbon')){
+    var r=document.createElement('div'); r.className='lw-ribbon';
+    r.innerHTML=xmasActive()?'🎄 Merry Christmas! 🎅':'❄️ Happy Winter ❄️';
+    card.insertBefore(r,card.firstChild);
+    var sub=document.createElement('div'); sub.className='lw-sub'; sub.textContent='冬期講習イベント「不規則動詞80」開催中！（1/8まで）';
+    var err=card.querySelector('#login-err'); if(err) card.insertBefore(sub,err);
+  }
+  snowStart(0,ov,36);
+}
+setTimeout(loginWinter,0);
+
 setTimeout(evRenderHome,0);
 
 </script>
