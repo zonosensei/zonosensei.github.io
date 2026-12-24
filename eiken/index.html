@@ -657,6 +657,8 @@ body.has-bg{background-size:cover;background-position:center;background-attachme
 .lv-row{display:block;width:100%;text-align:left;border:2px solid #E3EAF3;background:#fff;border-radius:14px;padding:10px 12px 8px;cursor:pointer;font:inherit;color:#222}
 .lv-row.rec{border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,.15)}
 .lv-row.clear{background:#F2FBEF;border-color:#B2F2BB}
+.lv-list.lv-voice .lv-fill{background:linear-gradient(90deg,#FFC078,#E8590C)}.lv-list.lv-voice .lv-row:not(.clear) .lv-top b,.lv-list.lv-voice .lv-row:not(.clear) .lv-pct{color:#D9480F}.lv-list.lv-voice .lv-row.rec{border-color:#E8590C;box-shadow:0 0 0 3px rgba(232,89,12,.15)}.lv-list.lv-voice .lv-row.rec .lv-tag{background:#E8590C}
+.lv-list.lv-test .lv-fill{background:linear-gradient(90deg,#FFA8A8,#C92A2A)}.lv-list.lv-test .lv-row:not(.clear) .lv-top b,.lv-list.lv-test .lv-row:not(.clear) .lv-pct{color:#C92A2A}.lv-list.lv-test .lv-row.rec{border-color:#C92A2A;box-shadow:0 0 0 3px rgba(201,42,42,.15)}.lv-list.lv-test .lv-row.rec .lv-tag{background:#C92A2A}.lv-pct small{font-size:11px;margin-left:1px}
 .lv-top{display:flex;align-items:baseline;gap:8px}
 .lv-top b{font-size:17px;color:#185FA5}.lv-row.clear .lv-top b{color:#2B8A3E}
 .lv-tag{font-size:10px;font-weight:800;color:#fff;background:#185FA5;border-radius:8px;padding:2px 6px}
@@ -1585,6 +1587,13 @@ function renderVocabResult(el){
 
 
 var testState=null,testTimer=null;
+// 100問テストのレベルごとのベストスコア（合格していなくても記録。端末間はクラウドで大きい方をとる）
+function testBestAll(){ try{ return JSON.parse(store().getItem('eiken_test_best')||'{}')||{}; }catch(e){ return {}; } }
+function testBestSave(g,lb,sc){
+  var b=testBestAll(), k=g+'_'+String(lb).replace(/\s/g,'_');
+  if((b[k]||0)>=sc) return; b[k]=sc; store().setItem('eiken_test_best',JSON.stringify(b));
+  if(canSync()) db.collection('users').doc(currentUser.uid).set({testBest:JSON.stringify(b)},{merge:true}).catch(function(e){ console.warn(e); });
+}
 function renderTest100Start(el){
   if(!(testState&&!testState.finished)) guideLater('X01',500,null,{daily:true});
   if(testState&&!testState.finished){renderTest();return;}
@@ -1629,29 +1638,20 @@ function renderTest100Start(el){
     html+='<button id="back-grade" style="font-size:12px;padding:4px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;color:#888;cursor:pointer">← 級選択に戻る</button>';
     html+='<span style="font-size:14px;font-weight:600;color:#111">'+gnames[g]+'</span>';
     html+='</div>';
-    html+='<div style="font-size:11px;font-weight:600;color:#555;margin-bottom:6px">② レベルを選ぶ</div>';
-    html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">';
-    levels.forEach(function(range,i){
-      var lv=i+1;
-      var count=range[1]-range[0];
-      var passKey='pass_'+g+'_Lv.'+lv;
-      var isPassed=!!passes[passKey];
-      html+='<button class="tg-btn" data-lv="'+lv+'" style="padding:10px 4px;position:relative;'+(isPassed?'border-color:#c00;':'')+'\">';
-      if(isPassed) html+='<span style="position:absolute;top:2px;right:4px;font-size:10px;color:#c00;font-weight:700">✔</span>';
-      html+='<div style="font-weight:700">Lv.'+lv+'</div>';
-      html+='<div style="font-size:11px;color:#aaa;margin-top:2px">'+count+'語</div>';
-      if(isPassed) html+='<div style="font-size:10px;color:#c00;margin-top:1px">合格 '+passes[passKey].score+'点</div>';
-      html+='</button>';
-    });
+    html+='<div style="font-size:11px;font-weight:600;color:#555;margin-bottom:6px">② レベルを選ぶ　<span style="color:#888;font-weight:400">95点で合格</span></div>';
+    var best=testBestAll(), trec=false;
+    function tRow(attr,label,count,key){
+      var ps=passes['pass_'+g+'_'+key], bs=Math.max(best[g+'_'+key]||0,ps?ps.score:0), clear=!!ps, rec=!clear&&!trec&&label!=='ALL';
+      if(rec) trec=true;
+      return '<button class="lv-row'+(clear?' clear':'')+(rec?' rec':'')+'" '+attr+'>'
+        +'<div class="lv-top"><b'+(label==='ALL'?' style="color:#555"':'')+'>'+label+'</b>'+(clear?'<span class="lv-tag">合格</span>':rec?'<span class="lv-tag">おすすめ</span>':'')
+        +'<span class="lv-cnt">'+count+'</span><span class="lv-pct">'+(bs?bs+'<small>点</small>':'—')+'</span></div>'
+        +'<div class="lv-bar"><div class="lv-fill" style="width:'+bs+'%"></div><span class="lv-mk'+(clear?' got':'')+'" style="left:calc(95% - 18px)">'+(clear?'✓':'🎯')+' 95</span></div></button>';
+    }
+    html+='<div class="lv-list lv-test">';
+    levels.forEach(function(range,i){ html+=tRow('data-lv="'+(i+1)+'"','Lv.'+(i+1),(range[1]-range[0])+'語から','Lv.'+(i+1)); });
     html+='</div>';
-    // 全レベルの合格スタンプ確認
-    var passAllKey='pass_'+g+'_全レベル';
-    var isPassedAll=!!passes[passAllKey];
-    html+='<button class="tg-btn" id="test-all-lv" style="width:100%;margin-top:2px;'+(isPassedAll?'border-color:#c00;':'')+'\">';
-    if(isPassedAll) html+='<span style="color:#c00;font-size:11px;font-weight:700;margin-right:4px">✔ 合格 '+passes[passAllKey].score+'点</span>';
-    html+='<div style="font-weight:600">全レベルまとめて</div>';
-    html+='<div style="font-size:11px;color:#aaa;margin-top:2px">'+VOCAB[g].length+'語から100問</div>';
-    html+='</button>';
+    html+=tRow('id="test-all-lv"','ALL','🔀 '+VOCAB[g].length+'語から100問','全レベル');
     el.innerHTML=html;
     document.getElementById('back-grade').addEventListener('click',function(){
       window._test100Grade=null;
@@ -1914,6 +1914,7 @@ function finishTest(){
   var g=testState.grade, lb=testState.label;
   if(canSync()) saveLog('test100',g,sc,100,sc);
   setTimeout(function(){ guideSay(sc>=95?'X02':sc>=80?'X03':'X04'); },sc>=95?2600:900);
+  testBestSave(g,lb,sc);
   // 95点以上で合格記録を保存
   if(sc>=95){
     setTimeout(function(){ if(typeof playSfx==='function') playSfx('clear',playGraduate); },300);
@@ -3927,19 +3928,18 @@ function renderVoiceSelect(el){
   h+='<div style="font-size:12px;color:#555;margin-bottom:6px">問題数</div><div class="chip-row">';
   VOICE_SIZES.forEach(function(s){ h+='<button class="chip'+(s[0]===size?' on':'')+'" data-vs="'+s[0]+'">'+s[1]+'</button>'; });
   h+='</div>';
-  h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">';
+  h+='<div class="lv-list lv-voice">';
+  var vrec=false;
   levels.forEach(function(r,i){
-    var pool=VOCAB[grade].slice(r[0],r[1]), n=voiceCleared(grade,pool), pct=Math.round(n/pool.length*100);
-    h+='<button class="tg-btn" data-vlv="'+(i+1)+'" style="position:relative;overflow:hidden">'
-      +'<div style="position:absolute;bottom:0;left:0;height:4px;width:'+pct+'%;background:#E8590C"></div>'
-      +'<div style="font-weight:700;font-size:15px">Lv.'+(i+1)+'</div>'
-      +'<div style="font-size:11px;color:#aaa;margin-top:2px">'+pool.length+'語</div>'
-      +(n?'<div style="font-size:10px;color:#E8590C;margin-top:1px">🎤 '+pct+'%</div>':'')+'</button>';
+    var pool=VOCAB[grade].slice(r[0],r[1]), n=voiceCleared(grade,pool), pct=Math.floor(n/pool.length*100), clear=n>=pool.length, rec=!clear&&!vrec;
+    if(rec) vrec=true;
+    h+='<button class="lv-row'+(clear?' clear':'')+(rec?' rec':'')+'" data-vlv="'+(i+1)+'">'
+      +'<div class="lv-top"><b>Lv.'+(i+1)+'</b>'+(clear?'<span class="lv-tag">クリア</span>':rec?'<span class="lv-tag">おすすめ</span>':'')+'<span class="lv-cnt">🎤 '+n+' / '+pool.length+'語</span><span class="lv-pct">'+pct+'%</span></div>'
+      +'<div class="lv-bar"><div class="lv-fill" style="width:'+Math.max(pct,n?3:0)+'%"></div></div></button>';
   });
   h+='</div>';
   var all=VOCAB[grade], na=voiceCleared(grade,all);
-  h+='<button class="tg-btn" data-vlv="0" style="width:100%"><div style="font-weight:600">全レベルまとめて</div>'
-    +'<div style="font-size:11px;color:#aaa;margin-top:2px">'+all.length+'語'+(na?'　🎤 '+na+'語クリア':'')+'</div></button>';
+  h+='<button class="lv-row" data-vlv="0"><div class="lv-top"><b style="color:#555">ALL</b><span class="lv-cnt">🔀 '+all.length+'語'+(na?'　🎤 '+na+'語クリア':'')+'</span></div></button>';
   h+='<div style="font-size:11px;color:#999;margin-top:10px;text-align:center">🎤 ％ = 音声モードで1回以上正解した単語の割合（4択とは別に記録）</div>';
   el.innerHTML=h;
   bindVocabMethodTabs(el);
@@ -4567,6 +4567,8 @@ function restoreProgressFromCloud(data){
       localStorage.setItem('eiken_voice_progress',JSON.stringify(lv));
     }catch(e){console.warn('音声進捗復元エラー',e);}
   }
+  // 100問テストのベストスコア復元
+  if(data.testBest){ try{ var cb=JSON.parse(data.testBest), lb2=testBestAll(); Object.keys(cb).forEach(function(k){ if((+cb[k]||0)>(lb2[k]||0)) lb2[k]=+cb[k]; }); store().setItem('eiken_test_best',JSON.stringify(lb2)); }catch(e){} }
   // 合格記録復元
   try{
     var localPasses=JSON.parse(store().getItem('eiken_passes')||'{}');
