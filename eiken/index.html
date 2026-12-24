@@ -5301,13 +5301,14 @@ var TITLES=[
   {id:'builder',name:'🏗️ 建設王',      how:'すべての建物を建てる',          ok:function(L){return BUILDINGS.every(function(b){return (L[b.id]||0)>=1;});}},
   {id:'legend',name:'🌟 伝説の都市',   how:'すべての建物を★5',              ok:function(L){return BUILDINGS.every(function(b){return (L[b.id]||0)>=5;});}},
   {id:'capital',name:'🗼 英語の都の主',how:'街を「英語の都・多摩境」にする',ok:function(L,c){return c.total>=3000;}},
-  {id:'irr',   name:'⛄ 不規則動詞マスター',how:'冬期講習イベントで❄️を8個集める',ok:function(L,c){return c.snow>=8;}}
+  {id:'irr',   name:'⛄ 不規則動詞マスター',how:'冬期講習イベントで❄️を8個集める',ok:function(L,c){return c.snow>=8;}},
+  {id:'santa26',name:'🎅 サンタの家 2026',how:'2026年のクリスマスにサンタの家を建てる',ok:function(L,c){return !!c.santa;}}
 ].concat(GRADE_ORDER.map(function(g){
   return {id:'m_'+g, name:'🥇 '+GRADE_NAMES[g]+'マスター', how:GRADE_NAMES[g]+'の全レベルをコンプリート',
     ok:function(L,c){ var n=(typeof vocabProgress==='function')?vocabProgress(g).levels.length:0; return n>0&&msDone(c.ms,g)>=n; }};
 }));
 function titleDef(id){ return TITLES.filter(function(t){return t.id===id;})[0]; }
-function titleCtx(){ var t=econ.town; return {coins:econ.coins,total:econ.total,streak:econ.streak,ms:t.ms||{},nisa:(t.nisa&&t.nisa.bal)||0,snow:(t.ev&&t.ev.snow)?Object.keys(t.ev.snow).length:0}; }
+function titleCtx(){ var t=econ.town; return {coins:econ.coins,total:econ.total,streak:econ.streak,ms:t.ms||{},nisa:(t.nisa&&t.nisa.bal)||0,snow:(t.ev&&t.ev.snow)?Object.keys(t.ev.snow).length:0,santa:!!(t.ev&&t.ev.santa)}; }
 var _ttBusy=false;
 function titleCheck(){
   if(!window.TITLES||!econ||!currentUser||_ttBusy) return;
@@ -5388,7 +5389,7 @@ function townVisit(uid){
 // ===== 🎄 季節イベント（クリスマス・冬期講習）=====
 // 期間は端末の時計で判定。テスト用に window._evNow（ミリ秒）で上書きできる
 function evNow(){ return window._evNow||Date.now(); }
-var XMAS_END=new Date(2026,11,26,23,59,59).getTime();
+var XMAS_END=new Date(2026,11,25,23,59,59).getTime();   // サンタの家は12/25まで（終わったら街から消え、称号だけ残る）
 var XMAS_LOGIN_FROM=new Date(2026,11,24,0,0,0).getTime(), XMAS_LOGIN_TO=new Date(2026,11,25,23,59,59).getTime();
 var WINTER_END=new Date(2027,0,8,23,59,59).getTime();
 var SANTA_COST=50;
@@ -5424,10 +5425,9 @@ function evGoSanta(){ goPage('town'); setTimeout(function(){ var c=document.getE
 function santaCardHTML(){
   if(!econ) return '';
   var ev=evState(), act=xmasActive();
-  if(!act&&!ev.santa) return '';
+  if(!act) return '';
   var h='<div class="santa-card" id="santa-card"><div class="sc-pic">'+townPic(['santa'],'🎅',40,'',false,110)+'</div><div class="sc-m">'
-    +'<div class="sc-t">🎅 サンタの家 <span class="sc-lim">'+(act?'12/26まで':'2026')+'</span></div>';
-  if(!act){ h+='<div class="sc-d">クリスマスの思い出として、街に残っています</div></div></div>'; return h; }
+    +'<div class="sc-t">🎅 サンタの家 <span class="sc-lim">12/25まで</span></div>';
   if(!ev.santa){
     h+='<div class="sc-d">毎日、今日のミッションを達成すると🎁プレゼントが開く！</div>'
       +'<button class="sc-btn" onclick="santaBuild()"'+(econ.coins<SANTA_COST?' disabled':'')+'>建てる '+pripoIcon(14)+SANTA_COST+'</button>';
@@ -5498,11 +5498,11 @@ function xmasLoginItem(){
 function evPlazaHTML(ev,v){
   if(!ev) return '';
   var h='';
-  if(ev.santa) h+='<button class="ts-b ev-b" data-ev="santa" style="left:2%;top:38%;width:19%;z-index:9">'+townPic(['santa'],'🎅',22,'',false,90)+'</button>';
+  if(ev.santa&&xmasActive()) h+='<button class="ts-b ev-b" data-ev="santa" style="left:2%;top:38%;width:19%;z-index:9">'+townPic(['santa'],'🎅',22,'',false,90)+'</button>';
   if(ev.kama) h+='<button class="ts-b ev-b" data-ev="kama" style="left:79%;top:38%;width:19%;z-index:9">'+townPic(['kamakura'],'⛄',22,'',false,90)+'</button>';
   return h;
 }
-var EV_INFO={santa:{name:'サンタの家',cat:'クリスマス限定',icon:'🎅',img:'santa',perk:'12/26まで、毎日ミッション達成で🎁プレゼント'},
+var EV_INFO={santa:{name:'サンタの家',cat:'クリスマス限定',icon:'🎅',img:'santa',perk:'12/25まで、毎日ミッション達成で🎁プレゼント'},
              kama:{name:'かまくら',cat:'冬期講習イベント限定',icon:'⛄',img:'kamakura',perk:'不規則動詞80をコンプリートした証'}};
 
 // ===== ❄️ 冬期講習イベント：不規則動詞80 =====
