@@ -4144,7 +4144,7 @@ function voiceStart(el,lv,size){
   voice={id:Date.now(),el:el,g:grade,lv:lv,size:size,pool:pool,order:order,pos:0,answered:0,correct:0,wrong:[],
          noSpeech:0,running:true,rec:null,item:null,missionDone:false,lock:null,last:null};
   getAudioCtx();                                   // iPhone：タップした瞬間に効果音を有効化
-  try{ var ca=new Audio(cueWavUri()); ca.volume=0.01; var cp=ca.play(); if(cp&&cp.catch) cp.catch(function(){}); }catch(e){}   // 合図の音声ファイルも有効化
+  voiceCuePrime();                                 // iPhone：合図の音もタップの瞬間に有効化
   unlockSpeech();                                  // iPhone：タップした瞬間に読み上げを有効化
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ if(voice) voice.lock=l; }).catch(function(){}); }catch(e){}
   voicePrimeMic(function(ok){
@@ -4185,13 +4185,10 @@ function voiceNext(){
     if(!voiceAlive(id)) return;
     // 読み上げの最後が端末に残るので少し間をあけてから合図 → 合図が鳴り終わってからマイクを起動
     // （マイクを起動すると音が止まる端末があり、合図が消えてしまうため）
-    setTimeout(function(){
-      if(!voiceAlive(id)) return;
-      voiceCue(function(){ if(voiceAlive(id)) voiceListen(id); });
-    },VOICE_GAP_MS);
+    voiceCue(function(){ if(voiceAlive(id)) voiceListen(id); });   // 言い終わった瞬間にピポッ
   });
 }
-var VOICE_GAP_MS=450, VOICE_CUE_SEC=0.24, _cueWav=null;
+var VOICE_CUE_SEC=0.2, _cueWav=null, _cueEl=null;
 // 合図の音「ピポッ」：WebAudio が止まっている端末では、同じ音の小さな音声ファイルで鳴らす
 function cueWavUri(){
   if(_cueWav) return _cueWav;
@@ -4206,33 +4203,41 @@ function cueWavUri(){
   var b='', u=new Uint8Array(buf); for(i=0;i<u.length;i++) b+=String.fromCharCode(u[i]);
   _cueWav='data:audio/wav;base64,'+btoa(b); return _cueWav;
 }
+// iPhone は「タップの瞬間に一度鳴らした音」しか、あとから自動で鳴らせない。
+// そこでスタートをタップした瞬間に合図の音を1つ用意しておき、毎回それを鳴らし直す。
+function voiceCuePrime(){
+  try{
+    if(!_cueEl){ _cueEl=new Audio(cueWavUri()); _cueEl.preload='auto'; _cueEl.setAttribute('playsinline',''); }
+    _cueEl.muted=true; _cueEl.currentTime=0;
+    var pr=_cueEl.play(); var unm=function(){ try{ _cueEl.pause(); _cueEl.currentTime=0; _cueEl.muted=false; }catch(e){} };
+    if(pr&&pr.then) pr.then(unm,unm); else setTimeout(unm,50);
+  }catch(e){}
+}
 function voiceCue(cb){
   var played=false, called=false;
   function next(){ if(called) return; called=true; if(cb) cb(); }
-  function after(){ setTimeout(next,Math.round(VOICE_CUE_SEC*1000)+180); }   // 鳴り終わって少ししてからマイクON
-  function osc(ctx){
+  function after(){ setTimeout(next,Math.round(VOICE_CUE_SEC*1000)+120); }   // 鳴り終わってからマイクON（マイク起動で音が止まる端末対策）
+  function osc(){
     if(played) return; played=true;
     try{
-      var o=ctx.createOscillator(),g=ctx.createGain();
+      var ctx=getAudioCtx(), o=ctx.createOscillator(),g=ctx.createGain();
       o.connect(g);g.connect(ctx.destination);o.type='sine';
-      var t=ctx.currentTime+0.02;
-      o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(1320,t+0.09);   // ピポッ（いまから聞くよ）
-      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.setValueAtTime(0.25,t+0.18);g.gain.exponentialRampToValueAtTime(0.001,t+VOICE_CUE_SEC);
+      var t=ctx.currentTime+0.01;
+      o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(1320,t+0.08);   // ピポッ（いまから聞くよ）
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.setValueAtTime(0.25,t+0.15);g.gain.exponentialRampToValueAtTime(0.001,t+VOICE_CUE_SEC);
       o.start(t);o.stop(t+VOICE_CUE_SEC+0.02);
     }catch(e){}
     after();
   }
-  function wav(){
-    if(played) return; played=true;
-    try{ var a=new Audio(cueWavUri()); a.volume=1; var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
-    after();
-  }
+  // ① 用意しておいた音声で鳴らす（iPhone で確実）→ だめなら ② WebAudio
   try{
-    var ctx=getAudioCtx();
-    if(ctx&&ctx.state==='running') osc(ctx);
-    else if(ctx){ ctx.resume().then(function(){ if(ctx.state==='running') osc(ctx); else wav(); }).catch(wav); setTimeout(wav,250); }
-    else wav();
-  }catch(e){ wav(); }
+    if(_cueEl){
+      _cueEl.muted=false; _cueEl.volume=1; _cueEl.currentTime=0;
+      var pr=_cueEl.play();
+      if(pr&&pr.then){ pr.then(function(){ if(!played){ played=true; after(); } },osc); setTimeout(function(){ if(!played) osc(); },300); }
+      else { played=true; after(); }
+    } else osc();
+  }catch(e){ osc(); }
   setTimeout(next,1500);   // 念のため
 }
 function voiceCueEnd(){
@@ -4362,6 +4367,7 @@ function voicePause(msg){
   voiceRender('pause');
 }
 function voiceResume(){
+  voiceCuePrime();
   if(!voice) return;
   voice.running=true; voice.noSpeech=0; voice.id=Date.now();
   getAudioCtx(); unlockSpeech();
