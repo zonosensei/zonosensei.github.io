@@ -2160,6 +2160,8 @@ function renderBaseballAnim(wrap, score){
 }
 
 function renderMistakes(el){
+  window._misReviewing=false;
+  if(!window._misPulledAt||Date.now()-window._misPulledAt>5000){ window._misPulledAt=Date.now(); misPull(function(ch){ if(ch&&mode==='mistakes'&&!window._misReviewing) renderMistakes(el); }); }
   var mistakes = JSON.parse(store().getItem('eiken_mistakes')||'[]');
   var activeTab = window._mistakesTab || 'list';
 
@@ -2237,7 +2239,7 @@ function renderMistakes(el){
   if(clrBtn){
     clrBtn.addEventListener('click',function(){
       if(confirm('まちがいノートをリセットしますか？')){
-        store().removeItem('eiken_mistakes');
+        misDo({t:'clear'});
         window._mistakesTab='list';
         renderMistakes(el);
       }
@@ -2259,6 +2261,7 @@ function pickWeighted(pool){
 }
 
 function startMistakeReview(el, pool){
+  window._misReviewing=true;
   if(pool.length===0){renderMistakes(el);return;}
 
   var item = pickWeighted(pool);
@@ -2368,44 +2371,63 @@ function startMistakeReview(el, pool){
 }
 
 // まちがいノートの保存（localStorage + Firestore）
-function saveMistakesToCloud(mistakes){
+// 端末どうしで「足し合わせる」と、スマホで卒業した単語がPCから復活してしまう。
+// そこで、いちばん新しく保存された内容（mistakesTs）を正とし、変更は「1回の操作」としてクラウドの最新版に重ねる。
+var MIS_SYNC_KEY='eiken_mistakes_sync', _misChain=Promise.resolve();
+function misGet(){ try{ return JSON.parse(store().getItem('eiken_mistakes')||'[]'); }catch(e){ return []; } }
+function misSet(list){ store().setItem('eiken_mistakes',JSON.stringify(list)); }
+function misSyncTs(){ return +store().getItem(MIS_SYNC_KEY)||0; }
+function misApply(list,op){
+  var key=function(m){ return m.grade===op.g&&m.word===op.word; }, f=list.filter(key)[0];
+  if(op.t==='add'){ if(!f) list.push({word:op.word,meaning:op.meaning,grade:op.g,date:op.at,weak:1,correct:0}); else { f.weak=(f.weak||0)+1; f.date=op.at; } if(list.length>2000) list=list.slice(-2000); }
+  else if(op.t==='ok'){ if(f){ f.correct=(f.correct||0)+1; if(f.correct>=3) list=list.filter(function(m){ return !key(m); }); } }
+  else if(op.t==='clear'){ list=[]; }
+  else if(op.t==='set'){ list=op.list; }
+  return list;
+}
+function misPush(op){
   if(!canSync()) return;
-  db.collection('users').doc(currentUser.uid).set(
-    {mistakes: JSON.stringify(mistakes), mistakesUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()},
-    {merge:true}
-  ).catch(function(e){console.warn('まちがいノート保存エラー',e);});
+  var uid=currentUser.uid, ref=db.collection('users').doc(uid);
+  _misChain=_misChain.then(function(){
+    return ref.get().then(function(snap){
+      if(!currentUser||currentUser.uid!==uid) return;
+      var d=snap.exists?(snap.data()||{}):{}, cts=+d.mistakesTs||0, list=misGet();
+      if(d.mistakes&&cts>misSyncTs()){          // ほかの端末で新しく保存されていた → そちらに今回の操作を重ねる
+        try{ list=misApply(JSON.parse(d.mistakes),op); misSet(list); }catch(e){}
+      }
+      var ts=Math.max(Date.now(),cts+1);
+      return ref.set({mistakes:JSON.stringify(list),mistakesTs:ts,mistakesUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+        .then(function(){ store().setItem(MIS_SYNC_KEY,ts); if(typeof updateMisBadge==='function') updateMisBadge(); });
+    });
+  }).catch(function(e){ console.warn('まちがいノート保存エラー',e); });
 }
+function misDo(op){ op.at=Date.now(); var list=misApply(misGet(),op); misSet(list); misPush(op); if(typeof updateMisBadge==='function') updateMisBadge(); return list; }
+function saveMistakesToCloud(mistakes){ misPush({t:'set',list:mistakes}); }
+// ほかの端末で新しくなっていたら取りこむ（アプリを開いたとき・ノートを開いたとき）
+function misPull(cb){
+  if(!canSync()){ if(cb) cb(false); return; }
+  var uid=currentUser.uid;
+  _misChain=_misChain.then(function(){
+    return db.collection('users').doc(uid).get().then(function(snap){
+      if(!currentUser||currentUser.uid!==uid) return;
+      var d=snap.exists?(snap.data()||{}):{}, cts=+d.mistakesTs||0, changed=false;
+      if(d.mistakes&&cts>misSyncTs()){ try{ misSet(JSON.parse(d.mistakes)); store().setItem(MIS_SYNC_KEY,cts); changed=true; }catch(e){} }
+      if(changed&&typeof updateMisBadge==='function') updateMisBadge();
+      if(cb) cb(changed);
+    });
+  }).catch(function(e){ console.warn(e); if(cb) cb(false); });
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible'||!currentUser||currentUser.isGuest) return;
+  misPull(function(ch){ if(ch&&typeof mode!=='undefined'&&mode==='mistakes'&&!window._misReviewing) renderContent(); });
+});
 
-function addMistake(word, meaning, g){
-  var mistakes = JSON.parse(store().getItem('eiken_mistakes')||'[]');
-  var found = null;
-  for(var i=0;i<mistakes.length;i++){if(mistakes[i].word===word&&mistakes[i].grade===g){found=mistakes[i];break;}}
-  if(!found){
-    mistakes.push({word:word,meaning:meaning,grade:g,date:Date.now(),weak:1,correct:0});
-  } else {
-    found.weak = (found.weak||0) + 1;
-    found.date = Date.now();
-  }
-  if(mistakes.length>2000) mistakes=mistakes.slice(-2000);
-  store().setItem('eiken_mistakes', JSON.stringify(mistakes));
-  saveMistakesToCloud(mistakes);
-  if(typeof updateMisBadge==='function') updateMisBadge();
-}
+function addMistake(word, meaning, g){ misDo({t:'add',word:word,meaning:meaning,g:g}); }
 
 function removeMistake(word, g){
-  var mistakes = JSON.parse(store().getItem('eiken_mistakes')||'[]');
-  var found = null;
-  for(var i=0;i<mistakes.length;i++){if(mistakes[i].word===word&&mistakes[i].grade===g){found=mistakes[i];break;}}
-  if(found){
-    found.correct = (found.correct||0) + 1;
-    if(found.correct >= 3){
-      mistakes = mistakes.filter(function(m){return !(m.word===word&&m.grade===g);});
-    }
-  }
-  store().setItem('eiken_mistakes', JSON.stringify(mistakes));
-  saveMistakesToCloud(mistakes);
-  if(typeof updateMisBadge==='function') updateMisBadge();
-  return !!(found&&found.correct>=3);
+  var before=misGet().filter(function(m){ return m.word===word&&m.grade===g; })[0];
+  misDo({t:'ok',word:word,g:g});
+  return !!(before&&(before.correct||0)+1>=3);
 }
 
 function renderWordList(el){
@@ -4447,19 +4469,43 @@ function voiceRender(phase){
   });
 })();
 
+// まちがいノートの整理（本人が「…/eiken/#misfix-lv6」を開いてログインしたときだけ）：レベル6の単語だけ残す
+function misFixOnce(){
+  if(!currentUser||currentUser.isGuest||location.hash!=='#misfix-lv6') return;
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
+  setTimeout(function(){
+    if(!confirm('まちがいノートを整理して、レベル6の単語だけ残しますか？\n（スマホ・PCの両方に反映されます）')) return;
+    var keep=misGet().filter(function(m){
+      var r=(LEVEL_MAP[m.grade]||[])[5], list=VOCAB[m.grade]||[];
+      if(!r) return false;
+      for(var j=r[0];j<r[1]&&j<list.length;j++) if(list[j][0]===m.word) return true;
+      return false;
+    });
+    misSet(keep); saveMistakesToCloud(keep);
+    if(typeof updateMisBadge==='function') updateMisBadge();
+    showToast('📕 まちがいノートを整理しました（'+keep.length+'語）',3200);
+    if(typeof mode!=='undefined'&&mode==='mistakes') renderContent();
+  },1500);
+}
 function restoreProgressFromCloud(data){
+  setTimeout(misFixOnce,800);
   // まちがいノート復元
   if(data.mistakes){
     try{
-      var cloudMistakes=JSON.parse(data.mistakes);
-      var localMistakes=JSON.parse(store().getItem('eiken_mistakes')||'[]');
-      var merged={};
-      localMistakes.forEach(function(m){merged[m.grade+'_'+m.word]=m;});
-      cloudMistakes.forEach(function(m){
-        var key=m.grade+'_'+m.word;
-        if(!merged[key]||(m.date||0)>(merged[key].date||0)) merged[key]=m;
-      });
-      store().setItem('eiken_mistakes',JSON.stringify(Object.values(merged)));
+      var cloudMistakes=JSON.parse(data.mistakes), cts=+data.mistakesTs||0;
+      if(cts){                                   // 新しいしくみで保存済み → クラウドが正
+        if(cts>=misSyncTs()){ misSet(cloudMistakes); store().setItem(MIS_SYNC_KEY,cts); }
+      } else {                                   // 昔の記録：一度だけ足し合わせて、新しいしくみで保存しなおす
+        var localMistakes=misGet(), merged={};
+        localMistakes.forEach(function(m){merged[m.grade+'_'+m.word]=m;});
+        cloudMistakes.forEach(function(m){
+          var key=m.grade+'_'+m.word;
+          if(!merged[key]||(m.date||0)>(merged[key].date||0)) merged[key]=m;
+        });
+        misSet(Object.values(merged)); store().removeItem(MIS_SYNC_KEY);
+        setTimeout(function(){ saveMistakesToCloud(misGet()); },500);
+      }
+
     }catch(e){console.warn('まちがいノート復元エラー',e);}
   }
   // 単語進捗復元
@@ -5440,7 +5486,7 @@ var IRR=[
 function irrRegular(w){ if(/e$/.test(w)) return w+'d'; if(/[^aeiou]y$/.test(w)) return w.slice(0,-1)+'ied'; if(/^[^aeiou]*[aeiou][^aeiouwy]$/.test(w)) return w+w.slice(-1)+'ed'; return w+'ed'; }
 function irrTypos(w){
   var out=[], V='aeiou';
-  if(w.indexOf('・')>=0) return ['was・are','is・were','were・was'];
+  if(w.indexOf('・')>=0) return ['was・are','is・were','was・wear','wos・were'];   // were・was は正解と同じなので入れない
   // 母音を1つだけ入れかえ（began→begen / bought→baught）
   for(var i=0;i<w.length;i++){ if(V.indexOf(w[i])>=0) ['a','e','i','o','u'].forEach(function(v){ if(v!==w[i]) out.push(w.slice(0,i)+v+w.slice(i+1)); }); }
   // 1文字ぬく（brought→brougt / written→writen）
@@ -5547,7 +5593,8 @@ function renderIrrQ(el){
   el.querySelectorAll('[data-ci]').forEach(function(b){ b.addEventListener('click',function(){ irrPick(+this.dataset.ci); }); });
   var nx=document.getElementById('irr-next'); if(nx) nx.onclick=irrNext;
 }
-function irrSay(){ if(!irr||!irr.items||irr.i>=irr.n) return; var v=IRR[irr.items[irr.i]]; speakWord([v[1],v[2].replace('・',', '),v[3]].join(', ')); }
+var IRR_SAY={read:['read','red','red']};   // つづりは同じでも読み方がちがう動詞（過去形・過去分詞は「レッド」）
+function irrSay(){ if(!irr||!irr.items||irr.i>=irr.n) return; var v=IRR[irr.items[irr.i]], f=IRR_SAY[v[1]]||[v[1],v[2].replace('・',', '),v[3]]; speakWord(f.join(', ')); }
 function irrPick(ci){
   if(!irr||irr.res||irr.picked.length>=3||irr.picked.indexOf(ci)>=0) return;
   irr.picked.push(ci);
