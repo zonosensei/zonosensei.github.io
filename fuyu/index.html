@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>冬期テキスト 数学2年B まちがいチェック</title>
+<link rel="stylesheet" href="style.css?v=1"></head><body>
+<div class="wrap" id="app"></div>
+<script src="data.js?v=1"></script>
+<script>
+var app = document.getElementById('app'), mem = {};
+// 端末に保存できない設定でも、開いている間は使えるようにする
+function load(k){ try{ var v = localStorage.getItem('fuyu_' + k); return v ? JSON.parse(v) : null; }catch(e){ return mem[k] || null; } }
+function save(k, v){ mem[k] = v; try{ localStorage.setItem('fuyu_' + k, JSON.stringify(v)); }catch(e){} }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function btn(cls, text, fn){ var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function clear(){ app.textContent = ''; window.scrollTo(0, 0); }
+// 同じスマホを兄弟などで使っても混ざらないよう、名前ごとに分ける
+function key(id){ return 's_' + load('name') + '_' + id; }
+function state(id){ return load(key(id)) || { wrong:[], sent:null }; }
+function same(a, b){ return a && b && a.length === b.length && a.every(function(x){ return b.indexOf(x) >= 0; }); }
+
+function route(){
+  if(!load('name')) return nameView();
+  var s = SEC[location.hash.slice(1)];
+  s ? secView(s) : homeView();
+}
+window.addEventListener('hashchange', route);
+function go(id){ if(location.hash.slice(1) === id) route(); else location.hash = id; }
+
+function nameView(){
+  clear();
+  app.append(el('h1', '', 'まちがいチェック'), el('p', 'lead', '冬期テキスト 数学2年B。まちがえた問題にチェックして、先生に送ります。'));
+  var f = el('form', 'card'), l = el('label', '', '名前（フルネーム）'), i = el('input'), er = el('p', 'err');
+  i.type = 'text'; i.id = 'nm'; i.maxLength = 30; i.autocomplete = 'name'; i.value = load('name') || ''; l.htmlFor = 'nm';
+  er.setAttribute('role', 'alert');
+  var b = el('button', 'main', 'はじめる'); b.type = 'submit'; b.style.marginTop = '14px';
+  f.append(l, i, er, b);
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var n = i.value.normalize('NFKC').replace(/\s+/g, '');
+    if(!n){ er.textContent = '名前を入れてください。'; i.focus(); return; }
+    save('name', n); route();
+  });
+  app.append(f);
+}
+
+function homeView(){
+  clear();
+  var w = el('div', 'who'); w.append(el('b', '', load('name') + ' さん'), btn('line', '名前を変える', nameView));
+  app.append(w, el('h1', '', '丸つけしたページを選ぶ'), el('p', 'lead', '答え合わせが終わったページから、1ページずつ送ります。'));
+  UNITS.forEach(function(u){
+    var c = el('section', 'card unit'), h = el('h2'); h.append(el('small', '', u.no), u.name); c.append(h);
+    u.secs.forEach(function(s){
+      var st = state(s.id), r = btn('row', null, function(){ go(s.id); });
+      var nm = el('span', 'nm', s.title); if(HW[s.id]) nm.append(el('span', 'hw', HW[s.id]));
+      var t = st.sent ? (same(st.sent, st.wrong) ? ['sent', '送信済み'] : ['draft', '変更あり']) : st.wrong.length ? ['draft', 'まだ送っていない'] : ['', ''];
+      r.append(el('span', 'pg', s.page || 'テスト'), nm, el('span', 'st ' + t[0], t[1]));
+      c.append(r);
+    });
+    app.append(c);
+  });
+}
+
+var NS = 'http://www.w3.org/2000/svg';
+function pen(){
+  var v = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  v.setAttribute('viewBox', '0 0 60 60'); v.setAttribute('preserveAspectRatio', 'none'); v.setAttribute('aria-hidden', 'true');
+  p.setAttribute('d', 'M10 34 L24 50 L54 6'); v.append(p); return v;
+}
+
+function secView(s){
+  clear();
+  var st = state(s.id);
+  app.append(btn('line', '← ページ一覧', function(){ go(''); }), el('h1', '', s.where + ' ' + s.title), el('p', 'lead', s.unit.no + ' ' + s.unit.name + '。まちがえた問題をタップしてください。もう一度タップすると消えます。'));
+  var c = el('div', 'card');
+  s.big.forEach(function(g){
+    var q = el('div', 'q'), cs = el('div', 'chips'); q.append(el('b', '', g.n), cs);
+    g.items.forEach(function(it){
+      var b = btn('chip', it.label, function(){
+        var k = st.wrong.indexOf(it.id);
+        k < 0 ? st.wrong.push(it.id) : st.wrong.splice(k, 1);
+        b.setAttribute('aria-pressed', k < 0); save(key(s.id), st); label();
+      });
+      b.setAttribute('aria-pressed', st.wrong.indexOf(it.id) >= 0);
+      b.setAttribute('aria-label', '大問' + g.n + ' ' + it.label);
+      b.append(pen()); cs.append(b);
+    });
+    c.append(q);
+  });
+  var bar = el('div', 'bar'), inn = el('div'), er = el('p', 'err'); er.setAttribute('role', 'alert'); er.style.margin = '0 0 8px';
+  var send = btn('main red', '', function(){
+    var wrong = s.items.filter(function(x){ return st.wrong.indexOf(x) >= 0; });
+    if(!wrong.length && !confirmAll){ confirmAll = true; label(); return; }
+    er.textContent = ''; send.disabled = true; send.textContent = '送っています…';
+    c.inert = true;
+    submit(s, wrong).then(function(){
+      st.wrong = wrong; st.sent = wrong.slice(); save(key(s.id), st);
+      if(location.hash.slice(1) === s.id) doneView(s, wrong);
+    }).catch(function(e){
+      console.warn(e);
+      er.textContent = e.status === 403 ? 'いまは受付が開いていません。先生に知らせてください。' : '送れませんでした。電波を確かめて、もう一度押してください。チェックは残っています。';
+      c.inert = false; send.disabled = false; label();
+    });
+  });
+  var confirmAll = false;
+  function label(){
+    var n = st.wrong.length; if(n) confirmAll = false;
+    send.textContent = n ? 'まちがい ' + n + '問を先生に送る' : confirmAll ? 'まちがい0問で送る' : '全問正解だった';
+  }
+  label(); inn.append(er, send); bar.append(inn); app.append(c, bar);
+}
+
+function submit(s, wrong){
+  var id = Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(9)), function(b){ return b.toString(36); }).join('');
+  return commit([{
+    update:{ name:FS_DB + '/documents/' + COL + '/' + id, fields:{
+      book:{ stringValue:BOOK }, name:{ stringValue:load('name') }, sec:{ stringValue:s.id },
+      wrong:{ arrayValue:{ values:wrong.map(function(x){ return { stringValue:x }; }) } } } },
+    updateTransforms:[{ fieldPath:'at', setToServerValue:'REQUEST_TIME' }],
+    currentDocument:{ exists:false }
+  }]);
+}
+
+function doneView(s, wrong){
+  clear();
+  var c = el('div', 'card done'); c.setAttribute('role', 'status');
+  c.append(el('strong', '', '先生に送りました'), el('p', '', s.where + ' ' + s.title + '：' + (wrong.length ? 'まちがい ' + wrong.length + '問' : '全問正解')));
+  var n = SECS[SECS.indexOf(s) + 1];
+  if(n) c.append(btn('main', '次へ（' + n.where + ' ' + n.title + '）', function(){ go(n.id); }));
+  var b = btn('line', 'ページ一覧にもどる', function(){ go(''); }); b.style.marginTop = '12px'; c.append(b);
+  app.append(c);
+}
+route();
+</script></body></html>

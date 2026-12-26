@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>先生用｜冬期テキスト まちがいチェック</title>
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+.wrap{max-width:1000px;padding-bottom:40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);white-space:nowrap}
+.mx td,.mx th{text-align:center;padding:6px;min-width:38px}
+.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);white-space:nowrap}
+.mx .has{background:var(--redbg);color:var(--red);font-weight:700}.mx .zero{color:var(--ok);font-weight:700}
+.rate{display:inline-block;width:110px;height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-right:8px;vertical-align:middle}
+.rate i{display:block;height:100%;background:var(--red)}
+.nw{white-space:nowrap}.two{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badx{display:inline-block;margin:0 10px 0 0;white-space:nowrap}
+@media print{body{background:#fff}.noprint{display:none!important}.card{border:0;padding:0}}
+</style></head><body>
+<div class="wrap">
+  <div id="login"><h1>先生用：まちがいチェックの集計</h1>
+    <form class="card" id="lf"><label for="pw">英検アプリの管理者パスワード</label><input type="password" id="pw" autocomplete="current-password">
+      <p class="err" id="le" role="alert"></p><button class="main" id="lb">開く</button></form></div>
+  <div id="dash" class="hide">
+    <div class="top noprint"><h1>冬期テキスト 数学2年B</h1><button class="line" type="button" id="re">最新にする</button></div>
+    <div class="tabs noprint" id="tabs"></div><p class="err" id="de" role="alert"></p><div id="view"></div></div>
+</div>
+<script src="data.js?v=1"></script>
+<script>
+var $ = function(i){ return document.getElementById(i); };
+var token = null, latest = {}, docs = [], tab = 'rank', curSec = 'p3', curName = null;
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function btn(cls, text, fn){ var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+
+$('lf').addEventListener('submit', function(e){
+  e.preventDefault(); $('le').textContent = ''; $('lb').disabled = true;
+  postJSON('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FB_KEY, { email:'admin@z-eiken.example', password:$('pw').value, returnSecureToken:true })
+  .then(function(r){ token = r.idToken; $('pw').value = ''; $('login').className = 'hide'; $('dash').className = ''; return fetchAll(); })
+  .catch(function(e){ $('le').textContent = e.status === 400 ? (/TOO_MANY/.test(e.message) ? '何回もまちがえたため、しばらく使えません。' : 'パスワードが違います。') : '通信できませんでした。もう一度押してください。'; })
+  .finally(function(){ $('lb').disabled = false; });
+});
+$('re').addEventListener('click', fetchAll);
+
+function fetchAll(){
+  $('de').textContent = ''; $('re').disabled = true;
+  return postJSON(FS + ':runQuery?key=' + FB_KEY, { structuredQuery:{ from:[{ collectionId:COL }], orderBy:[{ field:{ fieldPath:'at' }, direction:'ASCENDING' }] } }, token).then(function(rows){
+    docs = rows.filter(function(r){ return r.document; }).map(function(r){
+      var f = r.document.fields;
+      return { path:r.document.name, book:f.book.stringValue, name:f.name.stringValue, sec:f.sec.stringValue, at:f.at.timestampValue,
+        wrong:(f.wrong.arrayValue.values || []).map(function(v){ return v.stringValue; }) };
+    }).filter(function(d){ return d.book === BOOK && SEC[d.sec]; });
+    build(); render();
+  }).catch(function(e){
+    console.warn(e);
+    $('de').textContent = e.status === 401 ? '時間がたったので、ページを読み込み直してログインしてください。' : e.status === 403 ? 'データを読む許可がありません。Firebaseのルールに設定を追加してください。' : '読み込めませんでした。「最新にする」をもう一度押してください。';
+  }).finally(function(){ $('re').disabled = false; });
+}
+// 同じ生徒が同じページを送り直したら、新しいほうだけを使う
+function build(){
+  latest = {};
+  docs.forEach(function(d){
+    (latest[d.name] = latest[d.name] || {})[d.sec] = { at:d.at, wrong:SEC[d.sec].items.filter(function(x){ return d.wrong.indexOf(x) >= 0; }) };
+  });
+}
+function names(){ return Object.keys(latest).sort(function(a, b){ return a.localeCompare(b, 'ja'); }); }
+function stats(s){
+  var sub = names().filter(function(n){ return latest[n][s.id]; });
+  return s.items.map(function(id){ return { sec:s, id:id, total:sub.length, who:sub.filter(function(n){ return latest[n][s.id].wrong.indexOf(id) >= 0; }) }; });
+}
+function qname(id){ var n = id.match(/^\d+/)[0]; return '大問' + n + ' ' + id.slice(n.length); }
+
+function render(){
+  $('tabs').textContent = '';
+  [['rank','まちがいが多い問題'],['sec','ページ別'],['stu','生徒別'],['mx','提出状況']].forEach(function(t){
+    var b = btn('line', t[1], function(){ tab = t[0]; render(); }); b.setAttribute('aria-pressed', tab === t[0]); $('tabs').append(b);
+  });
+  var v = $('view'); v.textContent = '';
+  if(!names().length){ var c = el('div', 'card'); c.append(el('p', '', 'まだ提出がありません。生徒が送ると、ここに出ます。')); v.append(c); return; }
+  ({ rank:rankView, sec:secView, stu:stuView, mx:mxView })[tab](v);
+}
+function table(rows, withSec){
+  var w = el('div', 'scroll'), t = el('table'), h = el('tr');
+  (withSec ? ['ページ','問題','まちがえた人数','生徒'] : ['問題','まちがえた人数','生徒']).forEach(function(x){ h.append(el('th', '', x)); }); t.append(h);
+  rows.forEach(function(r){
+    var tr = el('tr'); if(withSec) tr.append(el('td', 'nw', r.sec.where + ' ' + r.sec.title));
+    tr.append(el('td', 'nw', qname(r.id)));
+    var c = el('td', 'nw'), bar = el('span', 'rate'), i = el('i'); i.style.width = (r.total ? r.who.length / r.total * 100 : 0) + '%'; bar.append(i);
+    c.append(bar, r.who.length + ' / ' + r.total + '人'); tr.append(c, el('td', '', r.who.join('、'))); t.append(tr);
+  });
+  w.append(t); return w;
+}
+function rankView(v){
+  var all = []; SECS.forEach(function(s){ all = all.concat(stats(s)); });
+  all = all.filter(function(r){ return r.who.length; }).sort(function(a, b){ return b.who.length - a.who.length || b.who.length / b.total - a.who.length / a.total; });
+  var c = el('div', 'card'); c.append(el('p', 'lead', 'まちがえた人数が多い順、上から30問です。分母はそのページを送った人数です。'));
+  c.append(all.length ? table(all.slice(0, 30), true) : el('p', '', 'まちがいはまだありません。')); v.append(c);
+}
+function pick(opts, val, fn, label){
+  var s = el('select', 'noprint'); s.setAttribute('aria-label', label); opts.forEach(function(o){ var x = el('option', '', o[1]); x.value = o[0]; s.append(x); });
+  s.value = val; s.addEventListener('change', function(){ fn(s.value); }); return s;
+}
+function secView(v){
+  var s = SEC[curSec], c = el('div', 'card');
+  c.append(pick(SECS.map(function(x){ return [x.id, x.unit.no + ' ' + x.where + ' ' + x.title]; }), curSec, function(x){ curSec = x; render(); }, 'ページを選ぶ'));
+  c.append(el('h2', '', s.unit.no + ' ' + s.unit.name + '｜' + s.where + ' ' + s.title)); c.lastChild.style.margin = '16px 0 8px';
+  c.append(table(stats(s), false)); v.append(c);
+}
+function stuView(v){
+  var ns = names(); if(ns.indexOf(curName) < 0) curName = ns[0];
+  var c = el('div', 'card');
+  c.append(pick(ns.map(function(n){ return [n, n]; }), curName, function(x){ curName = x; render(); }, '生徒を選ぶ'));
+  c.append(el('h2', '', curName + ' さんのまちがい直し')); c.lastChild.style.margin = '16px 0 8px';
+  var w = el('div', 'scroll'), t = el('table'), h = el('tr'); ['ページ','まちがえた問題','送った日'].forEach(function(x){ h.append(el('th', '', x)); }); t.append(h);
+  SECS.forEach(function(s){
+    var d = latest[curName][s.id]; if(!d) return;
+    var tr = el('tr'), td = el('td'); tr.append(el('td', 'nw', s.where + ' ' + s.title));
+    if(d.wrong.length) d.wrong.forEach(function(id){ td.append(el('span', 'badx', qname(id))); }); else td.textContent = '全問正解';
+    tr.append(td, el('td', 'nw', new Date(d.at).toLocaleString('ja-JP', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }))); t.append(tr);
+  });
+  w.append(t); c.append(w);
+  var f = el('form', 'two noprint'), i = el('input'); i.type = 'text'; i.maxLength = 30; i.value = curName; i.setAttribute('aria-label', '正しい名前'); i.style.cssText = 'width:auto;flex:1;min-width:160px';
+  var b = el('button', 'line', '名前を直す'); b.type = 'submit';
+  f.append(btn('line', '印刷', function(){ window.print(); }), i, b); c.append(f, el('p', 'lead noprint', '打ちまちがいの名前を、ほかの生徒と同じ名前に直すと、1人にまとまります。'));
+  f.addEventListener('submit', function(e){
+    e.preventDefault(); var n = i.value.normalize('NFKC').replace(/\s+/g, ''); if(!n || n === curName) return;
+    b.disabled = true; $('de').textContent = '';
+    var ws = docs.filter(function(d){ return d.name === curName; }).map(function(d){ return { update:{ name:d.path, fields:{ name:{ stringValue:n } } }, updateMask:{ fieldPaths:['name'] }, currentDocument:{ exists:true } }; });
+    commit(ws.slice(0, 500), token).then(function(){ curName = n; return fetchAll(); }).catch(function(e){ console.warn(e); $('de').textContent = '名前を直せませんでした。もう一度押してください。'; b.disabled = false; });
+  });
+  v.append(c);
+}
+function mxView(v){
+  var c = el('div', 'card'), w = el('div', 'scroll mx'), t = el('table'), h = el('tr');
+  c.append(el('p', 'lead', '数字はまちがえた問題の数、空欄はまだ送っていないページです。「確」は単元確認テストです。'));
+  h.append(el('th', '', '生徒')); SECS.forEach(function(s){ h.append(el('th', '', s.page ? s.page.slice(2).split('〜')[0] : '確')); }); t.append(h);
+  names().forEach(function(n){
+    var tr = el('tr'); tr.append(el('td', '', n));
+    SECS.forEach(function(s){ var d = latest[n][s.id]; tr.append(el('td', d ? (d.wrong.length ? 'has' : 'zero') : '', d ? d.wrong.length : '')); }); t.append(tr);
+  });
+  w.append(t); c.append(w); v.append(c);
+}
+</script></body></html>
