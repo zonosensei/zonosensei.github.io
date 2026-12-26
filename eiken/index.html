@@ -100,6 +100,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pos-副{background:#E8F5E9;color:#1B5E20}.pos-前{background:#FCE4EC;color:#880E4F}.pos-接{background:#E0F7FA;color:#006064}
 .pos-代{background:#FFF8E1;color:#F57F17}.pos-間{background:#EFEBE9;color:#3E2723}.pos-他{background:#F5F5F5;color:#424242}
 .word-list-item{display:flex;align-items:center;padding:8px 4px;border-bottom:1px solid #f0f0f0;gap:0}
+.ex-tap{cursor:pointer}
+.ex-box{margin:6px 0 2px;padding:9px 11px;border-radius:10px;background:#F4F8FF;border:1px solid #DCE8FA;text-align:left;font-size:13px;line-height:1.55;color:#223}
+.ex-box .ex-en{font-weight:600}
+.ex-box .ex-en b{color:#185FA5;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.ex-box .ex-ja{color:#667;font-size:12px;margin-top:2px}
+.ex-box .ex-say{border:none;background:none;font-size:15px;cursor:pointer;padding:0 0 0 4px;vertical-align:middle}
+.ex-row{padding:0 4px 8px;border-bottom:1px solid #f0f0f0}
+.feedback .ex-box{margin-top:8px;font-weight:400}
 .word-list-num{font-size:12px;color:#bbb;width:32px;flex-shrink:0;text-align:right;padding-right:8px}
 .word-list-en{font-weight:600;color:#111;width:140px;flex-shrink:0}
 .word-list-pos{width:36px;flex-shrink:0}
@@ -1521,6 +1529,7 @@ function checkVocab(btn, correct, item, el){
     }, 900);
   } else {
     playWrong();
+    exAppend(fb, grade, item[0], item[1]);
     document.getElementById('vnext').style.display = 'block';
   }
 }
@@ -2186,7 +2195,7 @@ function renderMistakes(el){
   if(activeTab==='list'){
     // 苦手度順に並べる
     var sorted = mistakes.slice().sort(function(a,b){return (b.weak||1)-(a.weak||1);});
-    html += '<div style="font-size:12px;color:#888;margin-bottom:10px">'+mistakes.length+'語　<span style="color:#3B6D11">✓×3 で卒業</span></div>';
+    html += '<div style="font-size:12px;color:#888;margin-bottom:10px">'+mistakes.length+'語　<span style="color:#3B6D11">✓×3 で卒業</span>　<span style="color:#aaa">単語を押すと例文</span></div>';
     html += '<div class="word-list-scroll">';
     var gnames={'5':'5級','4':'4級','3':'3級','p2':'準2級','2':'2級','p1':'準1級'};
     sorted.forEach(function(m){
@@ -2198,10 +2207,10 @@ function renderMistakes(el){
       // 正解数バー
       var corrPct = Math.round(corr/3*100);
       var barColor = corr===0?'#ddd':corr===1?'#e85d00':corr===2?'#BA7517':'#3B6D11';
-      html += '<div class="mistake-item">';
+      html += '<div class="mistake-item ex-tap" data-exg="'+m.grade+'" data-exw="'+m.word.replace(/"/g,'&quot;')+'" data-exm="'+String(m.meaning||'').replace(/"/g,'&quot;')+'">';
       html += '<div style="flex:1"><div style="display:flex;align-items:center;gap:6px">';
       html += '<span class="word-list-en">'+m.word+'</span>';
-      html += '<button class="word-list-speak" onclick="speakWord(this.dataset.w)" data-w="'+m.word.replace(/"/g,'&quot;')+'">🔊</button>';
+      html += '<button class="word-list-speak" onclick="event.stopPropagation();speakWord(this.dataset.w)" data-w="'+m.word.replace(/"/g,'&quot;')+'">🔊</button>';
       html += '<span class="grade-badge" style="font-size:10px">'+( gnames[m.grade]||m.grade)+'</span>';
       html += '</div>';
       html += '<div style="color:#888;font-size:12px;margin-top:2px">'+m.meaning+'</div>';
@@ -2348,7 +2357,7 @@ function startMistakeReview(el, pool){
         }, grad?2300:900);
       } else {
         fb.textContent='不正解… 正解は「'+correct+'」';
-        playWrong();
+        playWrong(); exAppend(fb, g, item.word, correct);
         addMistake(item.word, correct, g);
         score.total++;
         updateScore();
@@ -2466,6 +2475,7 @@ function renderWordList(el){
   html+='<span id="wl-level-label" style="font-size:13px;font-weight:600;color:#185FA5"></span>';
   html+='</div>';
   html+='<input type="text" class="search-input" id="word-search" placeholder="単語を検索...">';
+  html+='<div style="font-size:11px;color:#999;margin:-4px 0 8px">単語を押すと例文が見られます</div>';
   html+='<div id="wl-filter"></div>';
   html+='<div class="word-list-scroll" id="word-list-body"></div>';
   html+='</div>';
@@ -2518,12 +2528,12 @@ function buildWordListHTML(words, query){
   return filtered.map(function(w,i){
     var pos=w[2]||'';
     var posBadge=pos?('<span class="pos-badge '+posClass(pos)+'">'+pos+'</span>'):'';
-    return '<div class="word-list-item">'
+    return '<div class="word-list-item ex-tap" data-exg="'+grade+'" data-exw="'+w[0].replace(/"/g,'&quot;')+'" data-exm="'+w[1].replace(/"/g,'&quot;')+'">'
       +'<span class="word-list-num">'+(i+1)+'</span>'
       +'<span class="word-list-en">'+w[0]+'</span>'
       +'<span class="word-list-pos">'+posBadge+'</span>'
       +'<span class="word-list-ja">'+w[1]+'</span>'
-      +'<button class="word-list-speak" onclick="speakWord(this.dataset.w)" data-w="'+w[0].replace(/"/g,'&quot;')+'" title="発音を聞く">🔊</button>'
+      +'<button class="word-list-speak" onclick="event.stopPropagation();speakWord(this.dataset.w)" data-w="'+w[0].replace(/"/g,'&quot;')+'" title="発音を聞く">🔊</button>'
       +'</div>';
   }).join('');
 }
@@ -5863,6 +5873,46 @@ setTimeout(loginWinter,0);
 
 setTimeout(evRenderHome,0);
 
+
+// ===== 例文（ex/級.json：{"番号":[英単語, 英語の例文（覚える単語は[ ]）, 日本語訳]}）=====
+var EX_VER='1', EX={}, _exWait={};
+function exLoad(g,cb){
+  if(EX[g]!==undefined){ cb(EX[g]); return; }
+  if(_exWait[g]){ _exWait[g].push(cb); return; }
+  _exWait[g]=[cb];
+  fetch('ex/'+g+'.json?v='+EX_VER).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){ var by={}; Object.keys(d).forEach(function(i){ var e=d[i]; (by[e[0]]=by[e[0]]||[]).push(+i); }); EX[g]={d:d,by:by}; })
+    .catch(function(){ EX[g]=null; })
+    .then(function(){ var q=_exWait[g]; delete _exWait[g]; q.forEach(function(f){ f(EX[g]); }); });
+}
+function exFind(x,g,word,meaning){
+  if(!x||!x.by[word]) return null;
+  var ids=x.by[word], V=VOCAB[g]||[];
+  for(var k=0;k<ids.length;k++){ var it=V[ids[k]]; if(it&&it[0]===word&&(!meaning||it[1]===meaning)) return x.d[ids[k]]; }
+  return ids.length===1?x.d[ids[0]]:null;
+}
+function exEsc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function exHTML(e){
+  var plain=e[1].replace(/[\[\]]/g,'');
+  return '<div class="ex-box"><div class="ex-en">'+exEsc(e[1]).replace(/\[([^\]]+)\]/g,'<b>$1</b>')
+    +'<button class="ex-say" data-say="'+exEsc(plain)+'" onclick="event.stopPropagation();speakWord(this.dataset.say)" title="例文を聞く">🔊</button></div>'
+    +'<div class="ex-ja">'+exEsc(e[2])+'</div></div>';
+}
+// まちがえたとき：答えの下に例文を出す
+function exAppend(el,g,word,meaning){
+  if(!el) return;
+  exLoad(g,function(x){ var e=exFind(x,g,word,meaning); if(!e||!el.isConnected||el.querySelector('.ex-box')) return; el.insertAdjacentHTML('beforeend',exHTML(e)); });
+}
+// 単語リスト・まちがいノート：単語を押すと例文を開く／閉じる
+document.addEventListener('click',function(ev){
+  var row=ev.target.closest&&ev.target.closest('.ex-tap'); if(!row||ev.target.closest('button')) return;
+  var nx=row.nextElementSibling; if(nx&&nx.classList.contains('ex-row')){ nx.remove(); return; }
+  exLoad(row.dataset.exg,function(x){
+    var e=exFind(x,row.dataset.exg,row.dataset.exw,row.dataset.exm);
+    var n=row.nextElementSibling; if(n&&n.classList.contains('ex-row')) return;
+    row.insertAdjacentHTML('afterend','<div class="ex-row">'+(e?exHTML(e):'<div class="ex-box" style="color:#999">例文は準備中です</div>')+'</div>');
+  });
+});
 </script>
 </body>
 </html>
