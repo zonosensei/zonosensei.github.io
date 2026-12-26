@@ -278,6 +278,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <button class="modal-tab" data-tab="wrong">❌ 間違い単語</button>
       <button class="modal-tab" data-tab="compare">👥 比較</button>
       <button class="modal-tab" data-tab="log">📋 ログ</button>
+      <button class="modal-tab" data-tab="prog">🔁 進み具合</button>
     </div>
     <div class="modal-body" id="d-body"></div>
   </div>
@@ -514,6 +515,56 @@ function renderTab(s, tab){
   else if(tab==='wrong')   body.innerHTML = tabWrong(s);
   else if(tab==='compare') body.innerHTML = tabCompare(s);
   else if(tab==='log')     body.innerHTML = tabLog(s);
+  else if(tab==='prog')    tabProg(s, body);
+}
+
+/* 単語の進み具合：リセットされていないか確認して、戻す */
+function progShuffle(n){ var a=[]; for(var i=0;i<n;i++) a.push(i); for(var i=n-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function tabProg(s, body){
+  body.innerHTML='<div class="loading">読み込み中...</div>';
+  var ref=db.collection('users').doc(s.uid);
+  Promise.all([ref.get(), ref.collection('logs').get()]).then(function(r){
+    var d=r[0].exists?(r[0].data()||{}):{}, prog={};
+    try{ prog=d.vocabProgress?JSON.parse(d.vocabProgress):{}; }catch(e){}
+    var answered={};
+    r[1].forEach(function(x){ var l=x.data(); if(l.mode==='vocab'&&l.grade) answered[l.grade]=(answered[l.grade]||0)+(+l.total||0); });
+    var h='<div style="font-size:12px;color:#666;line-height:1.7;margin-bottom:12px">今の進み具合と、学習記録（単語練習で解いた問題数）を比べます。<br>記録のほうがずっと多いときは、リセットされた可能性があります。<b>「推定で戻す」</b>は、記録の問題数を、さわったことのあるレベルに順番に入れて戻します。生徒に聞いて、レベルごとに「完了にする」こともできます。戻すと減ることはありません。</div>';
+    var any=false;
+    Object.keys(PRON_LEVEL_MAP).forEach(function(g){
+      var lv=PRON_LEVEL_MAP[g], ans=answered[g]||0, cur=[], touched=[];
+      lv.forEach(function(rg,i){ var c=rg[1]-rg[0], st=prog[g+'-'+(i+1)], pos=st?Math.min(+st.pos||0,c):0; cur.push(pos); if(pos>0||d['vocab_'+g+'_lv'+(i+1)]) touched.push(i); });
+      var sum=cur.reduce(function(a,b){return a+b;},0);
+      if(!ans&&!sum) return; any=true;
+      if(!touched.length) touched=[0];
+      var est=cur.slice(), rem=ans;
+      touched.forEach(function(i){ var c=lv[i][1]-lv[i][0], v=Math.min(c,rem); rem-=v; est[i]=Math.max(est[i],v); });
+      var warn=ans>=40&&sum<ans*0.5;
+      h+='<div class="modal-section-title">'+(GRADE_NAMES[g]||g)+(warn?' <span style="color:#C62828">⚠️ リセットされた可能性があります</span>':'')+'</div>';
+      h+='<div style="font-size:12px;color:#555;margin-bottom:6px">学習記録：'+ans+'問　／　今の進み具合の合計：'+sum+'問</div>';
+      h+='<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px"><tr style="color:#888"><td>レベル</td><td>今</td><td>推定</td><td></td></tr>';
+      lv.forEach(function(rg,i){ var c=rg[1]-rg[0];
+        h+='<tr style="border-top:1px solid #eee"><td>レベル'+(i+1)+'</td><td>'+cur[i]+' / '+c+'</td><td style="color:'+(est[i]>cur[i]?'#185FA5':'#aaa')+'">'+est[i]+'</td><td style="text-align:right">'+(cur[i]<c?'<button class="pg-done" data-g="'+g+'" data-l="'+(i+1)+'" style="font-size:11px;padding:3px 8px">完了にする</button>':'✅')+'</td></tr>'; });
+      h+='</table>';
+      if(est.some(function(v,i){return v>cur[i];})) h+='<button class="pg-est qr-print-btn" data-g="'+g+'" data-est="'+est.join(',')+'" style="background:#185FA5;margin-bottom:14px">推定で戻す（'+(GRADE_NAMES[g]||g)+'）</button>';
+    });
+    if(!any) h+='<div style="color:#888">単語練習の記録がまだありません。</div>';
+    body.innerHTML=h;
+    function apply(g,setter){
+      ref.get().then(function(snap){
+        var dd=snap.exists?(snap.data()||{}):{}, pr={}; try{ pr=dd.vocabProgress?JSON.parse(dd.vocabProgress):{}; }catch(e){}
+        setter(pr); return ref.set({vocabProgress:JSON.stringify(pr)},{merge:true});
+      }).then(function(){ alert('戻しました。生徒がアプリを開きなおすと反映されます。'); tabProg(s, body); })
+        .catch(function(e){ alert('保存できませんでした：'+e.message); });
+    }
+    function raise(pr,g,i,pos){ var c=PRON_LEVEL_MAP[g][i-1][1]-PRON_LEVEL_MAP[g][i-1][0], k=g+'-'+i, st=pr[k];
+      if(!st||!Array.isArray(st.arr)) st=pr[k]={arr:progShuffle(c),pos:0}; st.pos=Math.max(+st.pos||0,pos); }
+    body.querySelectorAll('.pg-done').forEach(function(b){ b.onclick=function(){ var g=b.dataset.g, l=+b.dataset.l;
+      if(!confirm((GRADE_NAMES[g]||g)+' レベル'+l+' を完了にしますか？')) return;
+      apply(g,function(pr){ raise(pr,g,l,PRON_LEVEL_MAP[g][l-1][1]-PRON_LEVEL_MAP[g][l-1][0]); }); }; });
+    body.querySelectorAll('.pg-est').forEach(function(b){ b.onclick=function(){ var g=b.dataset.g, est=b.dataset.est.split(',').map(Number);
+      if(!confirm((GRADE_NAMES[g]||g)+' の進み具合を、学習記録から推定した値に戻しますか？')) return;
+      apply(g,function(pr){ est.forEach(function(v,i){ if(v>0) raise(pr,g,i+1,v); }); }); }; });
+  }).catch(function(e){ body.innerHTML='<div style="color:#C62828">読み込めませんでした：'+e.message+'</div>'; });
 }
 
 function scoreClass(pct){ return pct>=80?'good':pct>=60?'mid':'low'; }
