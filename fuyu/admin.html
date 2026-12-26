@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>先生用｜冬期テキスト まちがいチェック</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 .wrap{max-width:1000px;padding-bottom:40px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -27,10 +27,10 @@ th{font-size:13px;color:var(--sub);white-space:nowrap}
     <form class="card" id="lf"><label for="pw">英検アプリの管理者パスワード</label><input type="password" id="pw" autocomplete="current-password">
       <p class="err" id="le" role="alert"></p><button class="main" id="lb">開く</button></form></div>
   <div id="dash" class="hide">
-    <div class="top noprint"><h1>冬期テキスト 数学2年B</h1><button class="line" type="button" id="re">最新にする</button></div>
-    <div class="tabs noprint" id="tabs"></div><p class="err" id="de" role="alert"></p><div id="view"></div></div>
+    <div class="top noprint"><h1 id="ttl"></h1><button class="line" type="button" id="re">最新にする</button></div>
+    <div class="tabs noprint" id="books"></div><div class="tabs noprint" id="tabs"></div><p class="err" id="de" role="alert"></p><div id="view"></div></div>
 </div>
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 var $ = function(i){ return document.getElementById(i); };
 var token = null, latest = {}, docs = [], tab = 'rank', curSec = 'p3', curName = null;
@@ -53,7 +53,7 @@ function fetchAll(){
       var f = r.document.fields;
       return { path:r.document.name, book:f.book.stringValue, name:f.name.stringValue, sec:f.sec.stringValue, at:f.at.timestampValue,
         wrong:(f.wrong.arrayValue.values || []).map(function(v){ return v.stringValue; }) };
-    }).filter(function(d){ return d.book === BOOK && SEC[d.sec]; });
+    }).filter(function(d){ return BOOKS[d.book]; });
     build(); render();
   }).catch(function(e){
     console.warn(e);
@@ -64,6 +64,7 @@ function fetchAll(){
 function build(){
   latest = {};
   docs.forEach(function(d){
+    if(d.book !== BOOK || !SEC[d.sec]) return;
     (latest[d.name] = latest[d.name] || {})[d.sec] = { at:d.at, wrong:SEC[d.sec].items.filter(function(x){ return d.wrong.indexOf(x) >= 0; }) };
   });
 }
@@ -75,12 +76,16 @@ function stats(s){
 function qname(id){ var n = id.match(/^\d+/)[0]; return '大問' + n + ' ' + id.slice(n.length); }
 
 function render(){
+  $('ttl').textContent = BOOKS[BOOK].title; $('books').textContent = '';
+  Object.keys(BOOKS).forEach(function(k){
+    var b = btn('line', BOOKS[k].grade, function(){ setBook(k); build(); render(); }); b.setAttribute('aria-pressed', k === BOOK); $('books').append(b);
+  });
   $('tabs').textContent = '';
   [['rank','まちがいが多い問題'],['sec','ページ別'],['stu','生徒別'],['mx','提出状況']].forEach(function(t){
     var b = btn('line', t[1], function(){ tab = t[0]; render(); }); b.setAttribute('aria-pressed', tab === t[0]); $('tabs').append(b);
   });
   var v = $('view'); v.textContent = '';
-  if(!names().length){ var c = el('div', 'card'); c.append(el('p', '', 'まだ提出がありません。生徒が送ると、ここに出ます。')); v.append(c); return; }
+  if(!names().length){ var c = el('div', 'card'); c.append(el('p', '', BOOKS[BOOK].grade + 'はまだ提出がありません。生徒が送ると、ここに出ます。')); v.append(c); return; }
   ({ rank:rankView, sec:secView, stu:stuView, mx:mxView })[tab](v);
 }
 function table(rows, withSec){
@@ -114,7 +119,7 @@ function stuView(v){
   var ns = names(); if(ns.indexOf(curName) < 0) curName = ns[0];
   var c = el('div', 'card');
   c.append(pick(ns.map(function(n){ return [n, n]; }), curName, function(x){ curName = x; render(); }, '生徒を選ぶ'));
-  c.append(el('h2', '', curName + ' さんのまちがい直し')); c.lastChild.style.margin = '16px 0 8px';
+  c.append(el('h2', '', curName + ' さんのまちがい直し（' + BOOKS[BOOK].title + '）')); c.lastChild.style.margin = '16px 0 8px';
   var w = el('div', 'scroll'), t = el('table'), h = el('tr'); ['ページ','まちがえた問題','送った日'].forEach(function(x){ h.append(el('th', '', x)); }); t.append(h);
   SECS.forEach(function(s){
     var d = latest[curName][s.id]; if(!d) return;
@@ -129,7 +134,7 @@ function stuView(v){
   f.addEventListener('submit', function(e){
     e.preventDefault(); var n = i.value.normalize('NFKC').replace(/\s+/g, ''); if(!n || n === curName) return;
     b.disabled = true; $('de').textContent = '';
-    var ws = docs.filter(function(d){ return d.name === curName; }).map(function(d){ return { update:{ name:d.path, fields:{ name:{ stringValue:n } } }, updateMask:{ fieldPaths:['name'] }, currentDocument:{ exists:true } }; });
+    var ws = docs.filter(function(d){ return d.book === BOOK && d.name === curName; }).map(function(d){ return { update:{ name:d.path, fields:{ name:{ stringValue:n } } }, updateMask:{ fieldPaths:['name'] }, currentDocument:{ exists:true } }; });
     commit(ws.slice(0, 500), token).then(function(){ curName = n; return fetchAll(); }).catch(function(e){ console.warn(e); $('de').textContent = '名前を直せませんでした。もう一度押してください。'; b.disabled = false; });
   });
   v.append(c);

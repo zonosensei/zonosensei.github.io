@@ -2,10 +2,10 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>冬期テキスト 数学2年B まちがいチェック</title>
-<link rel="stylesheet" href="style.css?v=1"></head><body>
+<title>冬期テキスト まちがいチェック</title>
+<link rel="stylesheet" href="style.css?v=2"></head><body>
 <div class="wrap" id="app"></div>
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 var app = document.getElementById('app'), mem = {};
 // 端末に保存できない設定でも、開いている間は使えるようにする
@@ -15,7 +15,7 @@ function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.clas
 function btn(cls, text, fn){ var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
 function clear(){ app.textContent = ''; window.scrollTo(0, 0); }
 // 同じスマホを兄弟などで使っても混ざらないよう、名前ごとに分ける
-function key(id){ return 's_' + load('name') + '_' + id; }
+function key(id){ return (BOOK === 'fuyu2B' ? 's_' : 's_' + BOOK + '_') + load('name') + '_' + id; }
 function state(id){ return load(key(id)) || { wrong:[], sent:null }; }
 function same(a, b){ return a && b && a.length === b.length && a.every(function(x){ return b.indexOf(x) >= 0; }); }
 
@@ -29,7 +29,7 @@ function go(id){ if(location.hash.slice(1) === id) route(); else location.hash =
 
 function nameView(){
   clear();
-  app.append(el('h1', '', 'まちがいチェック'), el('p', 'lead', '冬期テキスト 数学2年B。まちがえた問題にチェックして、先生に送ります。'));
+  app.append(el('h1', '', 'まちがいチェック'), el('p', 'lead', BOOKS[BOOK].grade + ' ' + BOOKS[BOOK].title + '。まちがえた問題にチェックして、先生に送ります。'));
   var f = el('form', 'card'), l = el('label', '', '名前（フルネーム）'), i = el('input'), er = el('p', 'err');
   i.type = 'text'; i.id = 'nm'; i.maxLength = 30; i.autocomplete = 'name'; i.value = load('name') || ''; l.htmlFor = 'nm';
   er.setAttribute('role', 'alert');
@@ -47,7 +47,7 @@ function nameView(){
 function homeView(){
   clear();
   var w = el('div', 'who'); w.append(el('b', '', load('name') + ' さん'), btn('line', '名前を変える', nameView));
-  app.append(w, el('h1', '', '丸つけしたページを選ぶ'), el('p', 'lead', '答え合わせが終わったページから、1ページずつ送ります。'));
+  app.append(w, el('h1', '', '丸つけしたページを選ぶ'), el('p', 'lead', BOOKS[BOOK].grade + ' ' + BOOKS[BOOK].title + '。答え合わせが終わったページから、1ページずつ送ります。'));
   UNITS.forEach(function(u){
     var c = el('section', 'card unit'), h = el('h2'); h.append(el('small', '', u.no), u.name); c.append(h);
     u.secs.forEach(function(s){
