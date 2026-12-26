@@ -2739,11 +2739,18 @@ function loadNames(){
   return db.collection('users').get().then(rememberNames).catch(function(){});
 }
 function canSync(){ return !!(window.db && currentUser && !currentUser.isGuest); }
+// クラウドの記録を読みこめたか。読みこむ前に保存すると、空っぽの記録で上書きしてしまうので待つ
+var _cloudReady=false;
+// 単語の進み具合：同じレベルなら、より進んでいるほうを残す（2台で使っても・古い記録でも減らない）
+function progMerge(a,b){
+  var out={}; [a||{},b||{}].forEach(function(o){ Object.keys(o).forEach(function(k){ var v=o[k]; if(!v||!Array.isArray(v.arr)) return; if(!out[k]||(+v.pos||0)>(+out[k].pos||0)) out[k]=v; }); });
+  return out;
+}
 function store(){ return (typeof currentUser!=='undefined' && currentUser && currentUser.isGuest) ? sessionStorage : localStorage; }
 
 // ログイン完了時の共通処理（通常ログイン・URLログイン・セッション復元・ゲスト）
 function onLoginComplete(user, g){
-  currentUser=user;
+  currentUser=user; _cloudReady=false;
   score={correct:0,total:0};
   document.getElementById('login-overlay').style.display='none';
   document.getElementById('logout-btn').style.display='block';
@@ -2792,12 +2799,20 @@ document.getElementById('guest-btn').addEventListener('click',function(){
   openGradeChooser({first:true});
 });
 
+var _progChain=Promise.resolve();
 function saveVocabProgressToCloud(){
-  if(!canSync()) return;
-  db.collection('users').doc(currentUser.uid).set(
-    {vocabProgress: JSON.stringify(shuffledIdx), vocabProgressUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()},
-    {merge:true}
-  ).catch(function(e){console.warn('単語進捗保存エラー',e);});
+  if(!canSync()||!_cloudReady) return;
+  var uid=currentUser.uid, ref=db.collection('users').doc(uid);
+  _progChain=_progChain.then(function(){
+    return ref.get().then(function(snap){
+      if(!currentUser||currentUser.uid!==uid) return;
+      var d=snap.exists?(snap.data()||{}):{}, cloud={};
+      try{ cloud=d.vocabProgress?JSON.parse(d.vocabProgress):{}; }catch(e){}
+      var merged=progMerge(cloud,shuffledIdx);
+      Object.keys(merged).forEach(function(k){ shuffledIdx[k]=merged[k]; });
+      return ref.set({vocabProgress:JSON.stringify(merged),vocabProgressUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    });
+  }).catch(function(e){console.warn('単語進捗保存エラー',e);});
 }
 
 function saveLog(mode,grade,correct,total,score){
@@ -2959,7 +2974,27 @@ function econLoadLocal(){
   return {coins:+st.getItem('eiken_coins')||0, total:+st.getItem('eiken_coins_total')||0,
     lastTask:st.getItem('eiken_last_task')||'', streak:+st.getItem('eiken_streak')||0,
     town:normTown(st.getItem('eiken_town')), ts:+st.getItem('eiken_econ_ts')||0,
-    owner:st.getItem('eiken_econ_owner')||''};
+    owner:st.getItem('eiken_econ_owner')||'', base:econBaseLoad()};
+}
+// 最後にクラウドと合わせたときの値（ほかの端末で増えた分を、上書きせずに足すため）
+function econBaseLoad(){ try{ var b=JSON.parse(store().getItem('eiken_econ_base')||'null'); return (b&&typeof b==='object')?b:null; }catch(e){ return null; } }
+function econBaseFrom(d){ return {rev:+d.econRev||0,coins:+d.coins||0,total:+d.coinsTotal||0}; }
+// 街の記録を2つ合わせる：建物の★は高いほう、称号・イベントの記録は両方
+function townMerge(ct,mt){
+  var t=JSON.parse(JSON.stringify(mt));
+  Object.keys(ct.levels||{}).forEach(function(k){ t.levels[k]=Math.max(+t.levels[k]||0,+ct.levels[k]||0); });
+  (ct.tt||[]).forEach(function(x){ if(t.tt.indexOf(x)<0) t.tt.push(x); });
+  (ct.eikenRewards||[]).forEach(function(x){ if((t.eikenRewards||[]).indexOf(x)<0) (t.eikenRewards=t.eikenRewards||[]).push(x); });
+  Object.keys(ct.ev||{}).forEach(function(k){ if(!(k in t.ev)) t.ev[k]=ct.ev[k]; });
+  return t;
+}
+// クラウドの値 ＋ この端末で増えた（減った）分
+function econMerge(cloud,mine,base){
+  var c=econBaseFrom(cloud);
+  return {coins:Math.max(0,c.coins+(mine.coins-base.coins)), total:Math.max(c.total,c.total+(mine.total-base.total)),
+    lastTask:((cloud.lastTaskDay||'')>(mine.lastTask||''))?cloud.lastTaskDay:mine.lastTask,
+    streak:((cloud.lastTaskDay||'')>(mine.lastTask||''))?(+cloud.streak||0):mine.streak,
+    town:townMerge(normTown(cloud.town),mine.town), ts:Date.now(), owner:mine.owner, base:c};
 }
 function econSaveLocal(){
   if(!econ) return;
@@ -2971,15 +3006,26 @@ function econSaveLocal(){
   st.setItem('eiken_town',JSON.stringify(econ.town));
   st.setItem('eiken_econ_ts',econ.ts);
   st.setItem('eiken_econ_owner',econ.owner);
+  if(econ.base) st.setItem('eiken_econ_base',JSON.stringify(econ.base)); else st.removeItem('eiken_econ_base');
 }
+var _econChain=Promise.resolve();
 function econPush(){
   econSyncTimer=null;
-  if(!econ||!canSync()||econ.owner!==currentUser.uid) return;
-  db.collection('users').doc(currentUser.uid).set({
-    coins:econ.coins, coinsTotal:econ.total, streak:econ.streak, lastTaskDay:econ.lastTask,
-    town:JSON.stringify(econ.town), econUpdatedAt:econ.ts,
-    townTitle:titleShown()
-  },{merge:true}).catch(function(e){console.warn('プリポ保存エラー',e);});
+  if(!econ||!canSync()||econ.owner!==currentUser.uid||!_cloudReady) return;
+  var uid=currentUser.uid, ref=db.collection('users').doc(uid);
+  _econChain=_econChain.then(function(){
+    return ref.get().then(function(snap){
+      if(!econ||!currentUser||currentUser.uid!==uid) return;
+      var d=snap.exists?(snap.data()||{}):{}, rev=+d.econRev||0;
+      if(econ.base&&rev!==econ.base.rev){            // ほかの端末で保存されていた → 上書きせずに合わせる
+        var m=econMerge(d,econ,econ.base); ['coins','total','lastTask','streak','town','ts'].forEach(function(k){ econ[k]=m[k]; });
+        updateUserBar();
+      }
+      var out={coins:econ.coins, coinsTotal:econ.total, streak:econ.streak, lastTaskDay:econ.lastTask,
+        town:JSON.stringify(econ.town), econUpdatedAt:econ.ts, econRev:rev+1, townTitle:titleShown()};
+      return ref.set(out,{merge:true}).then(function(){ econ.base={rev:rev+1,coins:econ.coins,total:econ.total}; econSaveLocal(); });
+    });
+  }).catch(function(e){console.warn('プリポ保存エラー',e);});
 }
 function econSave(immediate){
   if(!econ) return;
@@ -3000,13 +3046,18 @@ function econInit(cloud){
     econ=(local.owner==='guest')?local:emptyEcon('guest');
   } else {
     var mine=(local.owner===currentUser.uid);
-    if(cloud && (cloud.econUpdatedAt||0)>(mine?local.ts:-1)){
+    if(cloud && mine && local.base){
+      // この端末の記録 ＋ ほかの端末で増えた分（どちらも消さない）
+      econ=((+cloud.econRev||0)===local.base.rev)?local:econMerge(cloud,local,local.base);   // 合わせたときは基準もクラウドの値になる
+    } else if(cloud && (cloud.econUpdatedAt||0)>(mine?local.ts:-1)){
       econ={coins:cloud.coins||0,total:cloud.coinsTotal||0,lastTask:cloud.lastTaskDay||'',streak:cloud.streak||0,
             town:normTown(cloud.town),ts:cloud.econUpdatedAt||0,owner:currentUser.uid};
+      econ.base=econBaseFrom(cloud);
     } else if(mine){
-      econ=local;
+      econ=local; econ.base=cloud?econBaseFrom(cloud):null;
     } else {
       econ=emptyEcon(currentUser.uid);   // 別の生徒が使っていた端末 → この生徒の分はゼロから
+      econ.base=cloud?econBaseFrom(cloud):null;
     }
   }
   var items=[];
@@ -3029,6 +3080,18 @@ function econInit(cloud){
   if(items.length) showBonus(items,sum,false);
   if(xi&&typeof snowStart==='function') setTimeout(function(){ snowStart(9000); },150);
   if(typeof btSyncIncoming==='function'&&!currentUser.isGuest) setTimeout(btSyncIncoming,800);
+}
+
+// 最初の読みこみに失敗して、あとから読めたとき
+function econMergeCloud(cloud){
+  if(!econ||!currentUser||currentUser.isGuest||!cloud) return;
+  if(!econ.base){                          // 基準がない（昔の記録）→ 新しいほうを使う
+    if((cloud.econUpdatedAt||0)>(econ.ts||0)){ econ.coins=+cloud.coins||0; econ.total=+cloud.coinsTotal||0; econ.lastTask=cloud.lastTaskDay||''; econ.streak=+cloud.streak||0; econ.town=normTown(cloud.town); }
+    econ.base=econBaseFrom(cloud); econSave(true); updateUserBar(); if(mode==='town') renderContent(); return;
+  }
+  if((+cloud.econRev||0)===econ.base.rev){ econSave(true); return; }
+  var m=econMerge(cloud,econ,econ.base); ['coins','total','lastTask','streak','town','ts','base'].forEach(function(k){ econ[k]=m[k]; });
+  econSave(true); updateUserBar(); if(mode==='town') renderContent();
 }
 
 // ---- 今日のミッション（毎日1つ。日によって内容が変わる） ----
@@ -4492,7 +4555,18 @@ function voiceRender(phase){
       if(!lastGrade && data.grade && data.grade!==grade) applyGrade(data.grade);
       econInit(data);
       if(snap.exists&&!data.gradeCheck) openGradeChooser({first:true});
-    }).catch(function(){ econInit(null); });
+    }).catch(function(){ econInit(null); cloudRetry(sid,1); });
+  }
+  // 通信できなかったとき：少し待って読みなおす（読めるまで保存はしない）
+  function cloudRetry(sid,n){
+    setTimeout(function(){
+      if(!currentUser||currentUser.uid!==sid||_cloudReady) return;
+      db.collection('users').doc(sid).get().then(function(snap){
+        if(!currentUser||currentUser.uid!==sid) return;
+        var data=snap.exists?snap.data():{};
+        restoreProgressFromCloud(data); econMergeCloud(data);
+      }).catch(function(){ if(n<8) cloudRetry(sid,n+1); });
+    }, Math.min(30000,3000*n));
   }
   var sidEl=document.getElementById('login-sid'), btn=document.getElementById('login-btn'), u=null;
   // URLパラメータ ?sid=XXXXXXXX（個別QR）で自動ログイン
@@ -4558,7 +4632,7 @@ function restoreProgressFromCloud(data){
   // 単語進捗復元
   if(data.vocabProgress){
     try{
-      var prog=JSON.parse(data.vocabProgress);
+      var prog=progMerge(JSON.parse(data.vocabProgress),shuffledIdx);
       Object.keys(prog).forEach(function(k){ shuffledIdx[k]=prog[k]; });
     }catch(e){console.warn('単語進捗復元エラー',e);}
   }
@@ -4587,6 +4661,8 @@ function restoreProgressFromCloud(data){
     });
     store().setItem('eiken_passes',JSON.stringify(localPasses));
   }catch(e){console.warn('合格記録復元エラー',e);}
+  var wasReady=_cloudReady; _cloudReady=true;
+  if(!wasReady&&Object.keys(shuffledIdx).length) setTimeout(saveVocabProgressToCloud,300);   // 読みこむ前に進めた分を送る
 }
 // ==== 画像アイコン：ui フォルダに画像を置くだけで絵文字が絵に切り替わる ====
 // 対応形式：png / webp / jpg（ChatGPT から保存したままの形式でOK。ファイル名だけ合わせる）
