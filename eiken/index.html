@@ -989,7 +989,6 @@ function playGraduate(){
   });
 }
 function showGraduate(word){
-  if(hasBuilding('kochu')) setTimeout(function(){ addCoins(3,'🏫 小山中学校'); },2400);
   playGraduate();
   var o=document.createElement('div'); o.className='grad-fx';
   var conf=''; for(var i=0;i<14;i++) conf+='<span class="grad-conf" style="left:'+(4+i*7)+'%;animation-delay:'+(i%5*0.12)+'s">'+['🎉','✨','🎊','⭐'][i%4]+'</span>';
@@ -2431,7 +2430,10 @@ function addMistake(word, meaning, g){ misDo({t:'add',word:word,meaning:meaning,
 function removeMistake(word, g){
   var before=misGet().filter(function(m){ return m.word===word&&m.grade===g; })[0];
   misDo({t:'ok',word:word,g:g});
-  return !!(before&&(before.correct||0)+1>=3);
+  var grad=!!(before&&(before.correct||0)+1>=3);
+  // 小山中学校：どこで卒業しても（まちがいノート・単語・音声）+3
+  if(grad&&typeof hasBuilding==='function'&&hasBuilding('kochu')) setTimeout(function(){ addCoins(3,'🏫 小山中学校（卒業）'); },mode==='mistakes'?2400:600);
+  return grad;
 }
 
 function renderWordList(el){
