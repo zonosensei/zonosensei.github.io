@@ -231,7 +231,7 @@ body{background:linear-gradient(160deg,#FFF4E0 0%,#E6F4FF 50%,#F1E9FF 100%);back
 .ts-name{font-size:12px;width:72px;flex-shrink:0}
 .ts-bar{flex:1;height:10px;background:#f1f3f5;border-radius:10px;overflow:hidden}
 .ts-bar>div{height:10px;border-radius:10px;transition:width .6s}
-.ts-val{font-size:12px;font-weight:800;width:58px;text-align:right;flex-shrink:0}
+.ts-val{font-size:12px;font-weight:800;min-width:58px;text-align:right;flex-shrink:0;white-space:nowrap}
 .town-news{margin-top:10px;background:#F8F9FA;border-radius:12px;padding:8px 12px;font-size:12px;color:#495057;line-height:1.8}
 .town-map{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:linear-gradient(#D3F9D8,#B2F2BB);border-radius:16px;padding:8px}
 .tm-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;border-radius:12px;border:none;background:rgba(255,255,255,.55);cursor:pointer;padding:6px 2px;animation:rise .4s ease-out both;box-shadow:0 2px 0 rgba(0,0,0,.08)}
@@ -3408,18 +3408,21 @@ function upgradeCost(b,lv){ var c=b.cost*(lv+1); return (econ&&econ.town&&econ.t
 function townStats(){
   var raw={}; TOWN_STATS.forEach(function(s){raw[s.k]=0;});
   BUILDINGS.forEach(function(b){ var lv=bLevel(b.id); if(!lv) return; Object.keys(b.eff).forEach(function(k){ raw[k]+=b.eff[k]*lv; }); });
-  var pen=DECAY_PENALTY[townDecay()]||0;
-  var out={}; TOWN_STATS.forEach(function(s){ out[s.k]=Math.max(0,Math.min(100,TOWN_BASE+raw[s.k]*2-pen)); });
+  var pen=DECAY_PENALTY[townDecay()]||0, gr=townGrowth(econ?econ.total:0);
+  var out={}; TOWN_STATS.forEach(function(s){ out[s.k]=Math.max(0,TOWN_BASE+raw[s.k]*2+gr-pen); });   // 上限なし（青天井）
   return out;
 }
-function townHensachi(ac){ return Math.round(35+ac*0.45); }
+// 勉強した分だけ、すべての指標がずっと伸びつづける（累計プリポ 50 ごとに +1）
+function townGrowth(total){ return Math.floor((+total||0)/50); }
+// 偏差値は 80 に近づいていく（学力が上がるほど上がりにくい）
+function townHensachi(ac){ return Math.round(35+45*ac/(ac+120)); }
 function townPopulation(){
   var lvSum=0; BUILDINGS.forEach(function(b){ lvSum+=bLevel(b.id); });
   return 120+Math.round((econ?econ.total:0)*2)+lvSum*80;
 }
 function townRank(st){
   var avg=TOWN_STATS.reduce(function(a,s){return a+st[s.k];},0)/TOWN_STATS.length;
-  return avg>=75?'S':avg>=60?'A':avg>=45?'B':avg>=35?'C':'D';
+  return avg>=1000?'SSS':avg>=300?'SS':avg>=75?'S':avg>=60?'A':avg>=45?'B':avg>=35?'C':'D';
 }
 function townNews(st){
   var n=[], dl=townDecay();
@@ -3562,9 +3565,10 @@ function renderTown(el){
   h+='<div style="font-size:12px;color:#E8590C;font-weight:700">🔥 '+shownStreak()+'日連続</div></div>';
   // 指標
   h+='<div class="town-stats">';
+  var tsMax=Math.max(100,Math.max.apply(null,TOWN_STATS.map(function(s){return stats[s.k];})));
   TOWN_STATS.forEach(function(s){
-    var v=stats[s.k], label=s.k==='ac'?'偏差値 '+townHensachi(v):v;
-    h+='<div class="ts-row"><span class="ts-name">'+s.icon+' '+s.name+'</span><div class="ts-bar"><div style="width:'+v+'%;background:'+s.color+'"></div></div><span class="ts-val" style="color:'+s.color+'">'+label+'</span></div>';
+    var v=stats[s.k], label=s.k==='ac'?v+'<small style="font-size:9px;opacity:.75"> 偏差値'+townHensachi(v)+'</small>':v;
+    h+='<div class="ts-row"><span class="ts-name">'+s.icon+' '+s.name+'</span><div class="ts-bar"><div style="width:'+Math.round(v/tsMax*100)+'%;background:'+s.color+'"></div></div><span class="ts-val" style="color:'+s.color+'">'+label+'</span></div>';
   });
   h+='</div>';
   // 街のニュース
@@ -4969,16 +4973,17 @@ function btDecayFrom(last){
   DECAY_DAYS.forEach(function(x,i){ if(miss>=x) lv=i+1; });
   return lv;
 }
-function btStatsFrom(levels,decay){
+function btStatsFrom(levels,decay,total){
   var raw={}; TOWN_STATS.forEach(function(s){raw[s.k]=0;});
   BUILDINGS.forEach(function(b){ var lv=(levels&&levels[b.id])||0; if(!lv) return; Object.keys(b.eff).forEach(function(k){ raw[k]+=b.eff[k]*lv; }); });
   var pen=DECAY_PENALTY[decay]||0, out={};
-  TOWN_STATS.forEach(function(s){ out[s.k]=Math.max(0,Math.min(100,TOWN_BASE+raw[s.k]*2-pen)); });
+  var gr=townGrowth(total);
+  TOWN_STATS.forEach(function(s){ out[s.k]=Math.max(0,TOWN_BASE+raw[s.k]*2+gr-pen); });
   return out;
 }
 function btType(st){
   var vals=BT_CATS.map(function(c){return c.v(st);}), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
-  if(mx-mn<6) return 'none';
+  if(mx-mn<6&&mx<100) return 'none';   // 育ってきた街は、いちばん強い指標のタイプになる
   return BT_CATS[vals.indexOf(mx)].type;
 }
 function btPower(st){ return Math.round(BT_CATS.reduce(function(a,c){return a+c.v(st);},0)/BT_CATS.length); }
@@ -4988,7 +4993,7 @@ function btMe(){
   return {uid:currentUser.uid,name:dispName(),st:st,type:btType(st),decay:dl,power:btPower(st),coins:econ.coins,gm:gradePowerFrom(econ.town.ms,currentUser.uid),atk:hasBuilding('xebio')?1.03:1};
 }
 function btFromDoc(uid,d){
-  var t=normTown(d.town), dl=btDecayFrom(d.lastTaskDay||''), st=btStatsFrom(t.levels,dl);
+  var t=normTown(d.town), dl=btDecayFrom(d.lastTaskDay||''), st=btStatsFrom(t.levels,dl,d.coinsTotal);
   return {uid:uid,name:(d.nick&&!nickCheck(d.nick)?d.nick:d.name)||'名無し',grade:d.grade||'',st:st,type:btType(st),decay:dl,power:btPower(st),
           coins:+d.coins||0,active:+d.econUpdatedAt||0,gm:gradePowerFrom(t.ms,uid),title:d.townTitle||'',def:(t.levels.aoyama>0)?1.03:1,built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
 }
@@ -5471,7 +5476,7 @@ function townVisit(uid){
     if(!snap.exists){ showToast('この人の街はまだありません'); return; }
     var d=snap.data()||{}, t=normTown(d.town), dl=btDecayFrom(d.lastTaskDay||'');
     var v={seed:t.seed,uid:uid,name:(d.nick&&!nickCheck(d.nick)?d.nick:d.name)||'名無し',levels:t.levels,total:+d.coinsTotal||0,decay:dl,
-           title:d.townTitle||'',ev:t.ev||{},st:btStatsFrom(t.levels,dl),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
+           title:d.townTitle||'',ev:t.ev||{},st:btStatsFrom(t.levels,dl,d.coinsTotal),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
     _tvDecay=dl; townFull(v); _tvDecay=null;
   }).catch(function(e){ console.warn(e); showToast('街を読み込めませんでした'); });
 }
