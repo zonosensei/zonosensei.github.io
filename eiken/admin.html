@@ -194,6 +194,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <button id="roster-add-btn" style="padding:8px 18px;background:#185FA5;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer">追加</button>
       </div>
       <div id="roster-add-msg" style="font-size:12px;margin-top:8px;display:none"></div>
+      <details style="margin-top:12px">
+        <summary style="font-size:12px;font-weight:700;color:#185FA5;cursor:pointer">＋ まとめて追加（名簿を貼り付け）</summary>
+        <div style="font-size:11px;color:#888;margin:6px 0">BitCampus などの一覧をそのまま貼り付けてください（1行に1人。「S01234567　C3　会員　山田 太郎」の形）。登録ずみの人は自動でとばします。</div>
+        <textarea id="roster-bulk" rows="6" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:12px"></textarea>
+        <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+          <button id="roster-bulk-check" style="padding:7px 14px;background:#fff;color:#185FA5;border:1px solid #185FA5;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">① 確認する</button>
+          <button id="roster-bulk-go" style="padding:7px 14px;background:#185FA5;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer" disabled>② 追加する</button>
+        </div>
+        <div id="roster-bulk-msg" style="font-size:12px;margin-top:8px;white-space:pre-wrap"></div>
+      </details>
     </div>
 
     <div class="filter-row" id="roster-tabs" style="margin-bottom:12px">
@@ -1113,6 +1123,8 @@ var _rosterActiveTab = 'S';
 
 function initRoster(){
   document.getElementById('roster-add-btn').addEventListener('click', rosterAdd);
+  document.getElementById('roster-bulk-check').addEventListener('click', rosterBulkCheck);
+  document.getElementById('roster-bulk-go').addEventListener('click', rosterBulkGo);
   document.getElementById('roster-add-name').addEventListener('keydown', function(e){ if(e.key==='Enter') rosterAdd(); });
   document.getElementById('backup-btn').addEventListener('click', backupAll);
   document.getElementById('import-btn').addEventListener('click', function(){ document.getElementById('import-file').click(); });
@@ -1188,6 +1200,49 @@ function rosterAdd(){
     showMsg('✓ ' + name + ' さんを登録中…', true);
     return issueOne(id).then(function(){ renderRosterList(); renderQRContent(); showMsg('✓ ' + name + ' さんを登録しました', true); });
   }).catch(function(e){ showMsg('登録に失敗しました: ' + e.message, false); });
+}
+
+/* まとめて追加：1行1人。8桁のID（前にS/Tがついていてもよい）と氏名を取り出す */
+var _bulkNew = [];
+function rosterBulkParse(text){
+  var out = [], seen = {};
+  text.split(/\r?\n/).forEach(function(line){
+    var m = /(?:^|\s)([ST]?)(\d{8})(?=\s|$)/.exec(line); if(!m) return;
+    var rest = line.slice(m.index + m[0].length).split(/\s+/).filter(function(t){
+      return t && !/^[A-Z]\d{1,2}$/.test(t) && t !== '会員' && t !== '講習生' && t !== '記号' && t !== '区分';
+    });
+    var name = rest.join(' ').trim(); if(!name || seen[m[2]]) return;
+    seen[m[2]] = 1; out.push({ id:m[2], name:name, group: m[1]==='T' ? 'T' : 'S' });
+  });
+  return out;
+}
+function rosterBulkCheck(){
+  var all = rosterBulkParse(document.getElementById('roster-bulk').value), msg = document.getElementById('roster-bulk-msg');
+  _bulkNew = all.filter(function(s){ return !_rosterCache[s.id]; });
+  var have = all.length - _bulkNew.length;
+  msg.style.color = '#333';
+  msg.textContent = '読み取り ' + all.length + '人：登録ずみ ' + have + '人／新しく追加 ' + _bulkNew.length + '人'
+    + (_bulkNew.length ? '\n' + _bulkNew.map(function(s){ return s.id + '　' + s.name; }).join('\n') : '');
+  document.getElementById('roster-bulk-go').disabled = !_bulkNew.length;
+}
+function rosterBulkGo(){
+  var list = _bulkNew.slice(), msg = document.getElementById('roster-bulk-msg'), btn = document.getElementById('roster-bulk-go');
+  if(!list.length) return; btn.disabled = true; _bulkNew = [];
+  var done = 0, fail = [];
+  (function next(){
+    if(!list.length){
+      renderRosterList(); if(typeof renderQRContent==='function') renderQRContent();
+      msg.style.color = fail.length ? '#A32D2D' : '#3B6D11';
+      msg.textContent = '✓ ' + done + '人を登録しました' + (fail.length ? '\n失敗：' + fail.join('、') + '（もう一度①→②を押してください）' : '');
+      return;
+    }
+    var s = list.shift();
+    msg.style.color = '#333'; msg.textContent = '登録中… ' + (done + 1) + '人目（' + s.name + '）　画面を閉じないでください';
+    db.collection('roster').doc(s.id).set({ name:s.name, group:s.group, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(){
+      _rosterCache[s.id] = { name:s.name, group:s.group };
+      return issueOne(s.id);
+    }).then(function(){ done++; }).catch(function(e){ console.warn(e); fail.push(s.name); }).then(next);
+  })();
 }
 
 function rosterEdit(id){
