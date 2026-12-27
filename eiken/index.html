@@ -230,6 +230,11 @@ body{background:linear-gradient(160deg,#FFF4E0 0%,#E6F4FF 50%,#F1E9FF 100%);back
 .ts-row{display:flex;align-items:center;gap:8px;margin:4px 0}
 .ts-name{font-size:12px;width:72px;flex-shrink:0}
 .ts-bar{flex:1;height:10px;background:#f1f3f5;border-radius:10px;overflow:hidden}
+.tv-gp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-start;margin-top:6px;font-size:11px}
+.tv-gp-t{width:100%;text-align:left;color:#888;font-size:10px}
+.tv-gp-c{padding:2px 7px;border-radius:10px;background:#f1f3f5;color:#555}
+.tv-gp-c.cur{background:#E7F0FC;color:#185FA5;font-weight:700}
+.tv-gp-c.done{background:#E8F5E9;color:#2E7D32}
 .ts-bar>div{height:10px;border-radius:10px;transition:width .6s}
 .ts-val{font-size:12px;font-weight:800;min-width:58px;text-align:right;flex-shrink:0;white-space:nowrap}
 .town-news{margin-top:10px;background:#F8F9FA;border-radius:12px;padding:8px 12px;font-size:12px;color:#495057;line-height:1.8}
@@ -3412,8 +3417,8 @@ function townStats(){
   var out={}; TOWN_STATS.forEach(function(s){ out[s.k]=Math.max(0,TOWN_BASE+raw[s.k]*2+gr-pen); });   // 上限なし（青天井）
   return out;
 }
-// 勉強した分だけ、すべての指標がずっと伸びつづける（累計プリポ 50 ごとに +1）
-function townGrowth(total){ return Math.floor((+total||0)/50); }
+// 勉強した分だけ、すべての指標がずっと伸びつづける（累計プリポ 100 ごとに +1）
+function townGrowth(total){ return Math.floor((+total||0)/100); }
 // 偏差値は 80 に近づいていく（学力が上がるほど上がりにくい）
 function townHensachi(ac){ return Math.round(35+45*ac/(ac+120)); }
 function townPopulation(){
@@ -5468,7 +5473,24 @@ function townVisitHead(v){
   return '<div class="tv-head"><div class="tv-name">👀 '+v.name+'の街</div>'
     +'<div class="tv-sub">'+(v.title?'<span class="rank-title">'+v.title+'</span> ':'')
     +TOWN_STAGES[stageIndex(v.total)].icon+' '+TOWN_STAGES[stageIndex(v.total)].name
-    +'　🏠 '+v.built+'　総合 <b>'+townRank(v.st)+'</b>'+(v.decay?'　'+DECAY_INFO[v.decay].icon:'')+'</div></div>';
+    +'　🏠 '+v.built+'　総合 <b>'+townRank(v.st)+'</b>'+(v.decay?'　'+DECAY_INFO[v.decay].icon:'')+'</div>'
+    +(v.gp?'<div class="tv-gp">'+v.gp+'</div>':'')+'</div>';
+}
+// 級ごとの単語の進み具合（%）：どの級をどこまで進めているかが、ほかの人からも見える
+function gradePctFrom(vp){
+  var prog={}; try{ prog=typeof vp==='string'?JSON.parse(vp||'{}'):(vp||{}); }catch(e){}
+  var out={};
+  Object.keys(LEVEL_MAP).forEach(function(g){
+    var done=0, all=0;
+    LEVEL_MAP[g].forEach(function(r,i){ var c=r[1]-r[0], st=prog[g+'-'+(i+1)]; all+=c; done+=st?Math.min(+st.pos||0,c):0; });
+    out[g]=all?Math.floor(done/all*100):0;
+  });
+  return out;
+}
+function gradePctHTML(vp,cur){
+  var p=gradePctFrom(vp), gs=['5','4','3','p2','2','p1'];
+  return '<span class="tv-gp-t">📘 単語の進み具合</span>'+gs.map(function(g){
+    return '<span class="tv-gp-c'+(g===cur?' cur':'')+(p[g]>=100?' done':'')+'">'+GRADE_NAMES[g]+' <b>'+p[g]+'%</b></span>'; }).join('');
 }
 function townVisit(uid){
   if(!window.db||!uid) return;
@@ -5476,7 +5498,7 @@ function townVisit(uid){
     if(!snap.exists){ showToast('この人の街はまだありません'); return; }
     var d=snap.data()||{}, t=normTown(d.town), dl=btDecayFrom(d.lastTaskDay||'');
     var v={seed:t.seed,uid:uid,name:(d.nick&&!nickCheck(d.nick)?d.nick:d.name)||'名無し',levels:t.levels,total:+d.coinsTotal||0,decay:dl,
-           title:d.townTitle||'',ev:t.ev||{},st:btStatsFrom(t.levels,dl,d.coinsTotal),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
+           title:d.townTitle||'',ev:t.ev||{},st:btStatsFrom(t.levels,dl,d.coinsTotal),gp:gradePctHTML(d.vocabProgress,d.grade),built:Object.keys(t.levels).filter(function(k){return t.levels[k]>0;}).length};
     _tvDecay=dl; townFull(v); _tvDecay=null;
   }).catch(function(e){ console.warn(e); showToast('街を読み込めませんでした'); });
 }

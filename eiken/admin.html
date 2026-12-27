@@ -279,6 +279,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <button class="modal-tab" data-tab="compare">👥 比較</button>
       <button class="modal-tab" data-tab="log">📋 ログ</button>
       <button class="modal-tab" data-tab="prog">🔁 進み具合</button>
+      <button class="modal-tab" data-tab="town">🏙️ 街・プリポ</button>
     </div>
     <div class="modal-body" id="d-body"></div>
   </div>
@@ -516,6 +517,46 @@ function renderTab(s, tab){
   else if(tab==='compare') body.innerHTML = tabCompare(s);
   else if(tab==='log')     body.innerHTML = tabLog(s);
   else if(tab==='prog')    tabProg(s, body);
+  else if(tab==='town')    tabTown(s, body);
+}
+
+/* 街・プリポ：どこでプリポを稼いでいるか、街の建物 */
+var ADM_BUILD={"home": "自分の家", "station": "🚉 駅長", "trees": "街路樹", "seven": "セブンイレブン", "bookstore": "本屋", "cafe": "カフェ", "ramen": "🍜 ラーメン博士", "ministop": "ミニストップ", "prince": "🏰 プリンスの王", "kosho": "小山中央小", "temple": "お寺", "park": "公園", "sushiro": "スシロー", "bamiyan": "バーミヤン", "koban": "交番", "kochu": "小山中学校", "library": "図書館", "xebio": "ゼビオ", "aoyama": "洋服の青山", "gatton": "がっとん", "hospital": "病院", "fire": "消防署", "cainz": "カインズ", "oshibori": "おしぼり工場", "pachinko": "カジノ", "costco": "コストコ", "intl": "🌍 国際人", "soba": "蕎麦屋", "gas": "ガソリンスタンド", "laohana": "la ohana", "gyukaku": "牛角", "anytime": "エニタイムフィットネス", "bank": "銀行", "first": "🏠 はじめの一歩", "mayor": "🏛️ 市長", "mayor2": "👑 名誉市長", "enta": "🎉 エンタメの王", "gourmet": "🍽️ グルメ王", "brain": "🎓 学問の神", "forest": "🌳 森の守り人", "shop": "🛍️ ショッピング王", "health": "💪 健康マニア", "factory": "🏭 工場長", "gamble": "🎰 勝負師", "rich": "💰 大富豪", "invest": "🏦 投資家", "streak": "🔥 継続の鬼", "hunter": "📖 単語ハンター", "builder": "🏗️ 建設王", "legend": "🌟 伝説の都市", "capital": "🗼 英語の都の主", "irr": "⛄ 不規則動詞マスター", "santa26": "🎅 サンタの家 2026"};
+function tabTown(s, body){
+  body.innerHTML='<div class="loading">読み込み中...</div>';
+  var ref=db.collection('users').doc(s.uid);
+  var bq=function(f){ return db.collection('battles').where(f,'==',s.uid).get().catch(function(){ return null; }); };
+  Promise.all([ref.get(), ref.collection('logs').get(), bq('a'), bq('d')]).then(function(r){
+    var d=r[0].exists?(r[0].data()||{}):{}, t={}; try{ t=JSON.parse(d.town||'{}')||{}; }catch(e){}
+    var lv=t.levels||{}, nisa=t.nisa||{};
+    var h='<div class="kpi-grid">';
+    h+='<div class="kpi-box"><div class="kpi-val">'+(d.coins||0)+'</div><div class="kpi-lbl">今のプリポ</div></div>';
+    h+='<div class="kpi-box"><div class="kpi-val">'+(d.coinsTotal||0)+'</div><div class="kpi-lbl">累計プリポ</div></div>';
+    h+='<div class="kpi-box"><div class="kpi-val">'+(d.streak||0)+'日</div><div class="kpi-lbl">連続（'+(d.lastTaskDay||'-')+'）</div></div>';
+    h+='<div class="kpi-box"><div class="kpi-val">'+Math.round(nisa.bal||0)+'</div><div class="kpi-lbl">NISA残高</div></div>';
+    h+='</div>';
+    // 学習記録から：級ごと・モードごとの回数と正解数（正解1問＝1プリポ）
+    var by={}, sumOk=0;
+    r[1].forEach(function(x){ var l=x.data(), k=(l.mode||'?')+'|'+(l.grade||'?'); var o=by[k]=by[k]||{n:0,ok:0,q:0}; o.n++; o.ok+=(+l.correct||0); o.q+=(+l.total||0); if(l.mode==='vocab'||l.mode==='voice') sumOk+=(+l.correct||0); });
+    var MN={vocab:'単語練習',voice:'音声モード',test100:'100問テスト',review:'まちがいノート',irr:'不規則動詞',placement:'実力チェック'};
+    h+='<div class="modal-section-title">学習記録（級・モードごと）</div>';
+    h+='<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#888"><td>モード</td><td>級</td><td>回数</td><td>正解／問題</td></tr>';
+    Object.keys(by).sort(function(x,y){ return by[y].ok-by[x].ok; }).forEach(function(k){ var o=by[k], p=k.split('|');
+      h+='<tr style="border-top:1px solid #eee"><td>'+(MN[p[0]]||p[0])+'</td><td>'+(GRADE_NAMES[p[1]]||p[1])+'</td><td>'+o.n+'</td><td>'+(o.q?o.ok+' / '+o.q:'-')+'</td></tr>'; });
+    h+='</table><div style="font-size:11px;color:#888;margin:4px 0 12px">単語練習と音声モードの正解だけで、およそ '+sumOk+' プリポ（ほかにセットのボーナス・ミッション・バトルなど）</div>';
+    // バトル
+    var A=r[2]?r[2].docs.map(function(x){return x.data();}):null, D=r[3]?r[3].docs.map(function(x){return x.data();}):null;
+    h+='<div class="modal-section-title">街バトル</div>';
+    if(A&&D){
+      var aw=A.filter(function(b){return b.win;}), loot=A.reduce(function(a,b){return a+(+b.loot||0);},0), lost=D.filter(function(b){return b.win;}).reduce(function(a,b){return a+(+b.loot||0);},0);
+      h+='<div style="font-size:12px;color:#555;margin-bottom:12px">攻めた '+A.length+'回（勝ち '+aw.length+'）・奪ったプリポ '+loot+'＋勝利ボーナス '+aw.length*5+'　／　攻められた '+D.length+'回（負け '+D.filter(function(b){return b.win;}).length+'）・取られたプリポ '+lost+'</div>';
+    } else h+='<div style="font-size:12px;color:#888;margin-bottom:12px">バトルの記録を読めませんでした</div>';
+    // 建物
+    var ids=Object.keys(lv).filter(function(k){return lv[k]>0;}).sort(function(x,y){return lv[y]-lv[x];});
+    h+='<div class="modal-section-title">建物（'+ids.length+'軒・★合計 '+ids.reduce(function(a,k){return a+lv[k];},0)+'）</div>';
+    h+='<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px">'+ids.map(function(k){ return '<span style="padding:3px 8px;border-radius:10px;background:#f4f4f4">'+(ADM_BUILD[k]||k)+' '+'★'.repeat(Math.min(5,lv[k]))+'</span>'; }).join('')+'</div>';
+    body.innerHTML=h;
+  }).catch(function(e){ body.innerHTML='<div style="color:#C62828">読み込めませんでした：'+e.message+'</div>'; });
 }
 
 /* 単語の進み具合：リセットされていないか確認して、戻す */
