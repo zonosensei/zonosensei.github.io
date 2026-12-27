@@ -2798,7 +2798,7 @@ function startStudent(st){
   return db.collection('users').doc(sid).get().then(function(snap){
     var data=snap.data()||{};
     var g=(data.grade&&VOCAB[data.grade])?data.grade:loginGrade;   // 前に決めた級で始める
-    if(!snap.exists){ db.collection('users').doc(sid).set({name:name,grade:g,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+    if(!snap.exists){ db.collection('users').doc(sid).set({name:name,grade:g,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); }
     localStorage.setItem('eiken_user',JSON.stringify({uid:sid,name:name,auth:auth.currentUser.uid,ts:Date.now()}));
     onLoginComplete({uid:sid,name:name}, g);
     restoreProgressFromCloud(data);
@@ -3007,8 +3007,9 @@ function townMerge(ct,mt){
 }
 // クラウドの値 ＋ この端末で増えた（減った）分
 function econMerge(cloud,mine,base){
-  var c=econBaseFrom(cloud);
-  return {coins:Math.max(0,c.coins+(mine.coins-base.coins)), total:Math.max(c.total,c.total+(mine.total-base.total)),
+  var c=econBaseFrom(cloud), lost=c.rev<base.rev||c.total<base.total;   // クラウドの記録が消えた・古くなった → この端末の値を使う
+  return {coins:lost?mine.coins:Math.max(0,c.coins+(mine.coins-base.coins)),
+    total:Math.max(c.total,+mine.total||0,c.total+(mine.total-base.total)),   // 累計は絶対に減らさない
     lastTask:((cloud.lastTaskDay||'')>(mine.lastTask||''))?cloud.lastTaskDay:mine.lastTask,
     streak:((cloud.lastTaskDay||'')>(mine.lastTask||''))?(+cloud.streak||0):mine.streak,
     town:townMerge(normTown(cloud.town),mine.town), ts:Date.now(), owner:mine.owner, base:c};
@@ -3067,8 +3068,8 @@ function econInit(cloud){
       // この端末の記録 ＋ ほかの端末で増えた分（どちらも消さない）
       econ=((+cloud.econRev||0)===local.base.rev)?local:econMerge(cloud,local,local.base);   // 合わせたときは基準もクラウドの値になる
     } else if(cloud && (cloud.econUpdatedAt||0)>(mine?local.ts:-1)){
-      econ={coins:cloud.coins||0,total:cloud.coinsTotal||0,lastTask:cloud.lastTaskDay||'',streak:cloud.streak||0,
-            town:normTown(cloud.town),ts:cloud.econUpdatedAt||0,owner:currentUser.uid};
+      econ={coins:cloud.coins||0,total:Math.max(+cloud.coinsTotal||0,mine?local.total:0),lastTask:cloud.lastTaskDay||'',streak:cloud.streak||0,
+            town:mine?townMerge(normTown(cloud.town),local.town):normTown(cloud.town),ts:cloud.econUpdatedAt||0,owner:currentUser.uid};
       econ.base=econBaseFrom(cloud);
     } else if(mine){
       econ=local; econ.base=cloud?econBaseFrom(cloud):null;
@@ -3077,6 +3078,7 @@ function econInit(cloud){
       econ.base=cloud?econBaseFrom(cloud):null;
     }
   }
+  econFloor();
   var items=[];
   // 英検合格フラグ（管理画面で pass_5 などが true になったら +500）
   if(cloud && !currentUser.isGuest){
@@ -3100,10 +3102,22 @@ function econInit(cloud){
 }
 
 // 最初の読みこみに失敗して、あとから読めたとき
+// 累計プリポの下限：今のプリポ ＋ 建物に使った分 ＋ NISAに入れた分（同期の不具合で累計が減った人を自動で戻す）
+function econSpent(levels){
+  var sp=0; BUILDINGS.forEach(function(b){ var lv=+(levels&&levels[b.id])||0; for(var l=0;l<lv;l++) sp+=Math.round(b.cost*(l+1)*0.9); });
+  return sp;
+}
+function econFloor(){
+  if(!econ||!econ.town) return;
+  var n=econ.town.nisa||{}, fl=Math.floor((+econ.coins||0)+econSpent(econ.town.levels)+(+n.prin||0));
+  if(fl>econ.total) econ.total=fl;
+}
 function econMergeCloud(cloud){
   if(!econ||!currentUser||currentUser.isGuest||!cloud) return;
   if(!econ.base){                          // 基準がない（昔の記録）→ 新しいほうを使う
-    if((cloud.econUpdatedAt||0)>(econ.ts||0)){ econ.coins=+cloud.coins||0; econ.total=+cloud.coinsTotal||0; econ.lastTask=cloud.lastTaskDay||''; econ.streak=+cloud.streak||0; econ.town=normTown(cloud.town); }
+    if((cloud.econUpdatedAt||0)>(econ.ts||0)){ var keepT=econ.total, keepTown=econ.town; econ.coins=+cloud.coins||0; econ.total=Math.max(+cloud.coinsTotal||0,keepT); econ.lastTask=cloud.lastTaskDay||''; econ.streak=+cloud.streak||0; econ.town=townMerge(normTown(cloud.town),keepTown); }
+    else { econ.total=Math.max(econ.total,+cloud.coinsTotal||0); econ.town=townMerge(normTown(cloud.town),econ.town); }
+    econFloor();
     econ.base=econBaseFrom(cloud); econSave(true); updateUserBar(); if(mode==='town') renderContent(); return;
   }
   if((+cloud.econRev||0)===econ.base.rev){ econSave(true); return; }
@@ -3136,9 +3150,9 @@ function hospitalCover(){
 }
 function shownStreak(){
   if(!econ) return 0;
-  return (econ.lastTask===dayStr(new Date())||econ.lastTask===yesterdayStr()||hospitalCover())?econ.streak:0;
+  return econ.streak||0;   // 休んでも消えない
 }
-function nextStreak(){ return (econ&&(econ.lastTask===yesterdayStr()||hospitalCover()))?econ.streak+1:1; }
+function nextStreak(){ return econ?(econ.streak||0)+1:1; }
 function missionReward(st){ return 10+Math.min(Math.max(st-1,0),10); }   // 続けるほど 1日+1ずつアップ（最大+20）
 function mistakeCount(){ try{ return JSON.parse(store().getItem('eiken_mistakes')||'[]').length; }catch(e){ return 0; } }
 function missionState(){
@@ -3183,17 +3197,18 @@ function completeTask(what,quiet){
   if(econ.lastTask===today) return;
   var revived=townDecay();
   if(!quiet||revived) setTimeout(function(){ guideSay(revived?'C05':'O01'); },quiet?600:4200);
-  var covered=econ.lastTask!==yesterdayStr()&&hospitalCover();
-  econ.streak=(econ.lastTask===yesterdayStr()||covered)?econ.streak+1:1;
-  if(covered) econ.town.hpUsed=today;
+  // お休みしても連続記録はリセットしない（一時停止して、次にやった日から続きを数える）
+  var covered=false, back=!!(econ.lastTask&&econ.lastTask!==yesterdayStr()&&hasBuilding('hospital'));
+  econ.streak=(econ.streak||0)+1;
   econ.lastTask=today;
   var items=[{label:'🎯 今日のミッション達成',coins:10}];
   if(covered) setTimeout(function(){ showToast('🏥 お休み保険で連続記録キープ！',3200); },quiet?4200:600);
   if(hasBuilding('oshibori')) items.push({label:'🏭 工場の売上',coins:3});
+  if(back) items.push({label:'🏥 おかえりボーナス',coins:10});
   if(econ.streak>=2) items.push({label:'📈 '+econ.streak+'日続けたボーナス',coins:missionReward(econ.streak)-10});
-  if(econ.streak===3) items.push({label:'🔥 3日連続ボーナス',coins:30});
-  if(econ.streak%7===0) items.push({label:'🔥 7日連続ボーナス',coins:70});
-  if(econ.streak%30===0) items.push({label:'👑 30日連続ボーナス',coins:300});
+  if(econ.streak===3) items.push({label:'🔥 3日達成ボーナス',coins:30});
+  if(econ.streak%7===0) items.push({label:'🔥 7日ごとボーナス',coins:70});
+  if(econ.streak%30===0) items.push({label:'👑 30日ごとボーナス',coins:300});
   var sum=items.reduce(function(s,i){return s+i.coins;},0);
   var before=stageIndex(econ.total);
   econ.coins+=sum; econ.total+=sum;
@@ -3204,7 +3219,7 @@ function completeTask(what,quiet){
   var after=stageIndex(econ.total), delay=0;
   function later(t){ delay+=3600; setTimeout(function(){ showToast(t,3200); },delay); }
   if(quiet){
-    showToast('🎯 ミッション達成！ '+pripoIcon(18)+' +'+sum+'プリポ（🔥'+econ.streak+'日連続）',3500);
+    showToast('🎯 ミッション達成！ '+pripoIcon(18)+' +'+sum+'プリポ（🔥'+econ.streak+'日目）',3500);
     if(revived) later('✨ 荒れていた街が元どおりになった！');
     if(after>before) later(TOWN_STAGES[after].icon+' 街が「'+TOWN_STAGES[after].name+'」に発展した！');
   } else {
@@ -3307,7 +3322,7 @@ function showBonus(items,sum,isMission,what){
   if(isMission&&window._revived){ h+='<div class="revive">'+townPic(['revive'],'✨',40,'',false)+'<div>荒れていた街が<b>元どおり</b>になった！</div></div>'; window._revived=0; }
   if(isMission){
     if(what) h+='<div style="font-size:12px;color:#888;margin-top:4px">'+what+'</div>';
-    h+='<div class="lb-streak">🔥 '+econ.streak+'日連続達成！</div>';
+    h+='<div class="lb-streak">🔥 '+econ.streak+'日目の達成！</div>';
     h+='<div class="lb-days">';
     for(var d=1;d<=7;d++){
       var cls=d<pos?'done':d===pos?'today':'';
@@ -3318,7 +3333,7 @@ function showBonus(items,sum,isMission,what){
   }
   items.forEach(function(i){ h+='<div class="lb-item"><span>'+i.label+'</span><b>'+pripoIcon(16)+' +'+i.coins+'</b></div>'; });
   h+='<div class="lb-total">'+pripoIcon(48)+' +<span id="lb-count">0</span><span style="font-size:18px;margin-left:4px">プリポ</span></div>';
-  if(isMission) h+='<div style="font-size:12px;color:#888;margin-bottom:12px">'+(econ.streak<3?'あと'+(3-econ.streak)+'日続けると3日連続ボーナス！':'あと'+(7-econ.streak%7)+'日続けると7日連続ボーナス！')+'</div>';
+  if(isMission) h+='<div style="font-size:12px;color:#888;margin-bottom:12px">'+(econ.streak<3?'あと'+(3-econ.streak)+'日で3日達成ボーナス！':'あと'+(7-econ.streak%7)+'日で7日ごとボーナス！（休んでも記録は消えません）')+'</div>';
   h+='<button class="next-btn" id="lb-ok" style="background:linear-gradient(120deg,#F59F00,#F76707);margin-top:0">受け取る！</button>';
   h+='</div>';
   ov.innerHTML=h;
@@ -3383,7 +3398,7 @@ var BUILDINGS=[
      perk:'きちんとした街：街バトルで守るとき ×1.03'},
   {id:'gatton',   name:'がっとん',       icon:'🍜', cat:'食べる',   cost:90,  stage:2, eff:{hp:5,he:-2}},
   {id:'hospital', name:'病院',           icon:'🏥', cat:'安心',     cost:180, stage:2, eff:{he:7,sa:1},
-     perk:'お休み保険：週に1回だけ、1日休んでも連続記録が途切れない'},
+     perk:'おかえりボーナス：お休みしたあと、戻ってきた日のミッションが +10'},
   {id:'fire',     name:'消防署',         icon:'🚒', cat:'安心',     cost:150, stage:2, eff:{sa:5,he:1},
      perk:'防火：街バトルで負けても、うばわれるプリポが半分'},
   {id:'cainz',    name:'カインズ',       icon:'🔨', cat:'買い物',   cost:160, stage:3, eff:{ri:3,cv:3},
@@ -3567,7 +3582,7 @@ function renderTown(el){
   // 所持プリポ
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px">';
   h+='<div style="font-size:15px;font-weight:800;color:#B87800">'+pripoIcon(20)+' '+econ.coins+' <span style="font-size:11px;color:#999;font-weight:400">プリポ</span></div>';
-  h+='<div style="font-size:12px;color:#E8590C;font-weight:700">🔥 '+shownStreak()+'日連続</div></div>';
+  h+='<div style="font-size:12px;color:#E8590C;font-weight:700">🔥 '+shownStreak()+'日継続</div></div>';
   // 指標
   h+='<div class="town-stats">';
   var tsMax=Math.max(100,Math.max.apply(null,TOWN_STATS.map(function(s){return stats[s.k];})));
@@ -3590,7 +3605,7 @@ function renderTown(el){
   if(srt==='c_asc') list.sort(function(a,b){ return nextCost(a)-nextCost(b); });
   if(srt==='c_desc') list.sort(function(a,b){ var x=nextCost(a),y=nextCost(b); if(x===1e9) x=-1; if(y===1e9) y=-1; return y-x; });
   list.forEach(function(b,i){
-    var lv=bLevel(b.id), locked=si<b.stage;
+    var lv=bLevel(b.id), locked=si<b.stage&&lv<1;   // 建てた建物はロックしない
     var cls='tm-tile'+(lv?' built':locked?' locked':' empty')+(lv&&dl>=2?' ruined':'');
     h+='<button class="'+cls+'" data-b="'+b.id+'" style="'+(lv?'background:'+CAT_COLORS[b.cat]+';':'')+'animation-delay:'+(i*0.02)+'s">';
     if(locked){
@@ -3694,7 +3709,7 @@ function townSceneHTML(dl,v){
     var c=lots[b.id]; if(!c) return;
     var lv=LV(b.id);
     if(!lv){
-      if(si<b.stage||v) return;                    // まだ解放されていない区画は芝生のまま（よその街では空き地も出さない）
+      if((si<b.stage&&LV(b.id)<1)||v) return;                    // まだ解放されていない区画は芝生のまま（よその街では空き地も出さない）
       h+='<button class="ts-b ts-lot" data-b="'+b.id+'" data-lv="0" style="'+mapPlace(c.gx,c.gy)+'">'+townPic(['empty'],'🚧',16,'',false,40)+'</button>';
       return;
     }
@@ -3783,7 +3798,7 @@ function effText(eff,mult){
 }
 function showBuildingSheet(id){
   var b=bDef(id); if(!b||!econ) return;
-  var lv=bLevel(id), si=stageIndex(econ.total), locked=si<b.stage, maxed=lv>=TOWN_MAX_LV;
+  var lv=bLevel(id), si=stageIndex(econ.total), locked=si<b.stage&&lv<1, maxed=lv>=TOWN_MAX_LV;
   var cost=upgradeCost(b,lv);
   var old=document.getElementById('bs-overlay'); if(old) old.remove();
   var ov=document.createElement('div'); ov.className='overlay'; ov.id='bs-overlay'; ov.style.zIndex='240';
@@ -3816,7 +3831,7 @@ function showBuildingSheet(id){
 function buildOrUpgrade(id){
   var b=bDef(id); if(!b||!econ) return;
   var lv=bLevel(id);
-  if(lv>=TOWN_MAX_LV||stageIndex(econ.total)<b.stage) return;
+  if(lv>=TOWN_MAX_LV||(stageIndex(econ.total)<b.stage&&lv<1)) return;
   var cost=upgradeCost(b,lv);
   if(econ.coins<cost){ showToast('プリポが足りません（あと'+(cost-econ.coins)+'プリポ）'); return; }
   econ.coins-=cost;
@@ -3833,8 +3848,8 @@ function buildOrUpgrade(id){
 // 入れたプリポは、ミッションを達成した日に1回だけ増えたり減ったりする（平均すると少しずつ増える）。
 // 銀行のレベルが高いほど増えやすい。勉強した日しか動かないので「続けるほど得」になる。
 // 4日に3日は増える。増える幅は銀行のレベルが上がるほど大きい。減る日（4日に1日）は −0.3〜−1.5%
-var NISA_UP=[[0,0],[0.3,1.2],[0.4,1.6],[0.5,2.0],[0.6,2.5],[0.8,3.0]];   // 増える日の幅（%）Lv.1〜5
-var NISA_DOWN=[0.3,1.5], NISA_DOWN_P=0.25;
+var NISA_UP=[[0,0],[5,10],[5,14],[5,18],[5,24],[5,30]];   // 増える日の幅（%）Lv.1〜5（最大30%）
+var NISA_DOWN=[0.5,3], NISA_DOWN_P=0.25;                     // 減る日はほんの少し（最大3%）
 var NISA_CAP=[0,200,500,1000,2000,3000];  // 入れられる上限（入れた元本で数える。増えた分は数えない）
 function nisaRoom(){ var n=townX().nisa; return Math.max(0,Math.floor(NISA_CAP[bLevel('bank')]-n.prin)); }
 function nisaHTML(){
@@ -4571,7 +4586,7 @@ function voiceRender(phase){
     onLoginComplete({uid:sid,name:name}, lastGrade||'3');
     db.collection('users').doc(sid).get().then(function(snap){
       var data=snap.exists?snap.data():{};
-      if(!snap.exists){ db.collection('users').doc(sid).set({name:name,grade:lastGrade||'3',createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }
+      if(!snap.exists){ db.collection('users').doc(sid).set({name:name,grade:lastGrade||'3',createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); }
       restoreProgressFromCloud(data);
       if(!lastGrade && data.grade && data.grade!==grade) applyGrade(data.grade);
       econInit(data);
